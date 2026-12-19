@@ -1,0 +1,110 @@
+# APGI UNO Q hardware apps
+
+PYTHON ?= python3
+PORT ?= /dev/ttyHS1
+
+.PHONY: help setup setup-board link-take link-give check test compile selftest clean
+.PHONY: sim sim-hub sim-viz sim-response sim-onef sim-homeostat
+.PHONY: run-a1 run-a5 run-b2-loopback run-b2-rt run-c5-step
+.PHONY: run-c5-reactive run-c5-allostatic run-c5-apgi run-c3-analyze clean clean-preview
+
+.DEFAULT_GOAL := help
+
+help:
+	@echo "APGI UNO Q hardware app targets"
+	@echo "  setup                 install board-side Python packages"
+	@echo "  link-take             stop arduino-router and free $(PORT)"
+	@echo "  link-give             return $(PORT) to arduino-router"
+	@echo "  check / test          compile Python sources and run C3 self-test"
+	@echo "  compile               compile Python sources without executing them"
+	@echo "  selftest              run the C3 DFA/PSD offline self-test"
+	@echo "  sim-hub               run the simulated sensor hub MCU"
+	@echo "  sim-viz               run the simulated ignition visualizer MCU"
+	@echo "  sim-response          run the simulated response-box MCU"
+	@echo "  sim-onef              run the simulated 1/f MCU"
+	@echo "  sim-homeostat         run the simulated thermal-homeostat MCU"
+	@echo "  run-a1                run Split-brain HIL host"
+	@echo "  run-a5                run Precision-array host"
+	@echo "  run-b2-loopback       run Response-box loopback test"
+	@echo "  run-b2-rt             run Response-box reaction-time test"
+	@echo "  run-c5-step           run Thermal-homeostat step test"
+	@echo "  run-c5-reactive       run Thermal-homeostat reactive control"
+	@echo "  run-c5-allostatic     run Thermal-homeostat allostatic control"
+	@echo "  run-c5-apgi           run Thermal-homeostat APGI control"
+	@echo "  run-c3-analyze        analyze C3 CSV (use CSV=path [PNG=path])"
+	@echo "  clean                 remove disposable caches/temp files (prompts first)"
+	@echo "  clean-preview         preview cleanup without deleting anything"
+	@echo "  clean ARGS='--delete-logs --generated --yes' for optional outputs"
+
+setup:
+	sh tools/setup_board.sh
+
+setup-board: setup
+
+link-take:
+	sh tools/link.sh take
+
+link-give:
+	sh tools/link.sh give
+
+compile:
+	$(PYTHON) -m compileall -q -x '(^|/)(\.venv|venv|env)/' .
+
+check test: compile
+	$(PYTHON) C3_one_over_f/c3_selftest.py
+
+selftest:
+	$(PYTHON) C3_one_over_f/c3_selftest.py
+
+sim:
+	@test -n "$(MODE)" || (echo "Usage: make sim MODE=hub|viz|response|onef|homeostat" >&2; exit 2)
+	$(PYTHON) tools/sim_mcu.py $(MODE)
+
+sim-hub:
+	$(PYTHON) tools/sim_mcu.py hub
+
+sim-viz:
+	$(PYTHON) tools/sim_mcu.py viz
+
+sim-response:
+	$(PYTHON) tools/sim_mcu.py response
+
+sim-onef:
+	$(PYTHON) tools/sim_mcu.py onef
+
+sim-homeostat:
+	$(PYTHON) tools/sim_mcu.py homeostat
+
+run-a1:
+	cd A1_split_brain_hil && $(PYTHON) a1_host.py --port $(PORT) $(ARGS)
+
+run-a5:
+	cd A5_precision_array && $(PYTHON) a5_host.py --port $(PORT) $(ARGS)
+
+run-b2-loopback:
+	cd B2_response_box && $(PYTHON) b2_host.py loopback --port $(PORT) $(ARGS)
+
+run-b2-rt:
+	cd B2_response_box && $(PYTHON) b2_host.py rt --port $(PORT) $(ARGS)
+
+run-c5-step:
+	cd C5_thermal_homeostat && $(PYTHON) c5_host.py step --port $(PORT) $(ARGS)
+
+run-c5-reactive:
+	cd C5_thermal_homeostat && $(PYTHON) c5_host.py reactive --port $(PORT) $(ARGS)
+
+run-c5-allostatic:
+	cd C5_thermal_homeostat && $(PYTHON) c5_host.py allostatic --port $(PORT) $(ARGS)
+
+run-c5-apgi:
+	cd C5_thermal_homeostat && $(PYTHON) c5_host.py apgi --port $(PORT) $(ARGS)
+
+run-c3-analyze:
+	@test -n "$(CSV)" || (echo "Usage: make run-c3-analyze CSV=path/to/c3.csv [PNG=path]" >&2; exit 2)
+	cd C3_one_over_f && $(PYTHON) c3_analyze.py $(abspath $(CSV)) --png "$(if $(PNG),$(abspath $(PNG)),c3_result.png)"
+
+clean:
+	$(PYTHON) tools/clean_project.py $(ARGS)
+
+clean-preview:
+	$(PYTHON) tools/clean_project.py --dry-run $(ARGS)

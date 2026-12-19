@@ -1,0 +1,30 @@
+{
+  "id": "INPUT-S1",
+  "version": "1",
+  "profile": "S-1",
+  "inputs": {
+    "x_e": {
+      "source": "light",
+      "map": "(code-2048)/200",
+      "offset": 2048,
+      "scale": 200.0
+    },
+    "x_i": {
+      "source": "touch",
+      "map": "touch (0 or 1)",
+      "offset": 0,
+      "scale": 1.0
+    },
+    "dial_role": "logged_only",
+    "gap_limit_s": 0.25,
+    "frozen_run_samples": 200,
+    "frame_period_ms": 10,
+    "saturation_codes": [
+      0,
+      4095
+    ],
+    "saturated_handling": "invalid (declared gap)"
+  },
+  "notes": "A1/A3 wiring profile S-1. Same input scale as A0 (SD of 200 codes = 1 unit). The dial is recorded but does not touch the model until the maintainer picks its single role (theta0 or somatic gain); 'theta0_at_start' is available, 'somatic_gain' has no slot in apgi_ref.core_step.",
+  "inputs_sha256": "e0f3a1edd0710478a3b1ffd43dd4c16ca3962ad836bf010790ad718080e695b4"
+}

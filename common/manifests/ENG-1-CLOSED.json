@@ -1,0 +1,9 @@
+{
+  "id": "ENG-1-CLOSED",
+  "version": "0",
+  "status": "undefined",
+  "base": "CFG-CORE",
+  "params": {},
+  "notes": "Not defined yet: c1, c2, v1, v2 and prediction learning rates are frozen only after the synthetic recovery tests.",
+  "params_sha256": "b4aca5c6334edcc8bd5c3cc40657711a3769440dbc1794e656531ce728fa2138"
+}

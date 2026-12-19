@@ -31,8 +31,16 @@ static inline uint32_t cyc_to_us(uint32_t cycles) {
 }
 
 // The internal MCU<->Linux UART (LPUART1 <-> /dev/ttyHS1).
-// Recent arduino:zephyr cores name it ARDUINO_ROUTER_SERIAL (Serial2);
-// older cores exposed it as Serial1.
+// arduino:zephyr 1.0.0 to 1.2.x define ARDUINO_ROUTER_SERIAL = Serial2 = LPUART1
+// (checked in the core source, Dec 2026); very old cores exposed it as Serial1.
+// Nothing else claims LPUART1 unless the sketch includes Arduino_RouterBridge,
+// so do not include it in Path B sketches.
+// Startup gate: with Tools > Startup mode = "Wait for Linux" (the default) the
+// MCU loader does not run setup() until Linux raises gpiochip1 line 70. Stopping
+// arduino-router resets the MCU and lowers that line, so always free the UART
+// with tools/link.sh take (it raises the line again), or build the sketch with
+// Tools > Startup mode > Immediate.
+// LINK_BAUD must match DEFAULT_BAUD in common/apgi_link.py and the stty in link.sh.
 #ifdef ARDUINO_ROUTER_SERIAL
 #define LINK ARDUINO_ROUTER_SERIAL
 #else

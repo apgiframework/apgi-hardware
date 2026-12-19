@@ -1,0 +1,9 @@
+{
+  "id": "ENG-1-ABLATIONS",
+  "version": "0",
+  "status": "undefined",
+  "base": "CFG-CORE",
+  "params": {},
+  "notes": "Not defined yet: derived from ENG-1-CLOSED (one mechanism off at a time; A6 generators M0-M8).",
+  "params_sha256": "b4aca5c6334edcc8bd5c3cc40657711a3769440dbc1794e656531ce728fa2138"
+}

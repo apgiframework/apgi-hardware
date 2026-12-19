@@ -1,6 +1,8 @@
-"""apgi_core.py - a reference APGI integrator for the UNO Q apps.
+"""demo_standin.py - NOT APGI v1.2. Demonstration stand-in kept for C5 only.
 
-IMPORTANT: this is a stand-in with the structure of the APGI model
+No app that reports APGI results may import this file: every APGI computation goes
+through common/apgi_adapter.py, which calls the pinned reference apgi_ref.core_step.
+(Formerly common/apgi_core.py.) This is a stand-in with the structure of the APGI model
 (z_e, z_i, Pi^e, Pi^i_eff, S_t, theta_t, B_t). Your own update lines live in
 apgi_qrb2210_host.cpp. Replace the bodies of `instantaneous_surprise`,
 `drift_S`, `drift_theta` and `hazard` with your exact equations; nothing else
@@ -127,5 +129,5 @@ class APGIModel:
     def meta(self):
         d = asdict(self.p)
         d["seed"] = self.seed
-        d["core"] = "apgi_core.py reference stand-in"
+        d["core"] = "demo_standin.py (NOT APGI v1.2)"
         return d

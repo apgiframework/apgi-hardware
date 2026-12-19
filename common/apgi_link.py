@@ -1,7 +1,8 @@
-"""apgi_link.py - shared Linux-side helpers for the APGI UNO Q apps (Path B).
+"""apgi_link.py - shared Linux-side helpers for the APGI UNO Q apps.
 
-Path B = the C++/Python host talks to the MCU over the raw internal UART
-/dev/ttyHS1, with the arduino-router service stopped.
+Transport: raw internal UART /dev/ttyHS1 with arduino-router stopped (tools/link.sh take).
+The master plan makes this the benchmark mode and Arduino's Bridge the routine mode; a Bridge
+transport is not implemented yet (decision pending), so every app currently runs in raw mode.
 
 Provides:
   require_router_stopped()  refuse to start while arduino-router owns the UART
@@ -42,7 +43,7 @@ def require_router_stopped():
         return  # not on the board (e.g. simulator on a laptop)
     if state == "active":
         sys.exit("arduino-router is running and owns the UART.\n"
-                 "Run:  sudo systemctl stop arduino-router   then start this app again.")
+                 "Run:  ../tools/link.sh take   then start this app again.")
 
 
 class Link:
@@ -120,7 +121,7 @@ class CsvLog:
 
 def _fmt(v):
     if isinstance(v, float):
-        return f"{v:.6g}"
+        return repr(v)            # round-trip precision (master plan rule 8)
     return str(v)
 
 

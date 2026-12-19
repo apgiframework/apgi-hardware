@@ -3,9 +3,9 @@
 PYTHON ?= python3
 PORT ?= /dev/ttyHS1
 
-.PHONY: help setup setup-board link-take link-give check test compile selftest clean
+.PHONY: help setup setup-board link-take link-give link-status check test compile selftest bench-sim clean
 .PHONY: sim sim-hub sim-viz sim-response sim-onef sim-homeostat
-.PHONY: run-a1 run-a5 run-b2-loopback run-b2-rt run-c5-step
+.PHONY: run-a1 run-a5 run-b2-loopback run-b2-bounce run-b2-rt run-c5-step
 .PHONY: run-c5-reactive run-c5-allostatic run-c5-apgi run-c3-analyze clean clean-preview
 
 .DEFAULT_GOAL := help
@@ -15,9 +15,11 @@ help:
 	@echo "  setup                 install board-side Python packages"
 	@echo "  link-take             stop arduino-router and free $(PORT)"
 	@echo "  link-give             return $(PORT) to arduino-router"
-	@echo "  check / test          compile Python sources and run C3 self-test"
+	@echo "  link-status           show who owns $(PORT) and the start-gate line"
+	@echo "  check / test          board-free checks: package consistency, A0 and A1 tests, C3 self-test"
 	@echo "  compile               compile Python sources without executing them"
 	@echo "  selftest              run the C3 DFA/PSD offline self-test"
+	@echo "  bench-sim             run the A0 verification bench against its simulated MCU"
 	@echo "  sim-hub               run the simulated sensor hub MCU"
 	@echo "  sim-viz               run the simulated ignition visualizer MCU"
 	@echo "  sim-response          run the simulated response-box MCU"
@@ -26,7 +28,8 @@ help:
 	@echo "  run-a1                run Split-brain HIL host"
 	@echo "  run-a5                run Precision-array host"
 	@echo "  run-b2-loopback       run Response-box loopback test"
-	@echo "  run-b2-rt             run Response-box reaction-time test"
+	@echo "  run-b2-bounce         run Response-box button-bounce test"
+	@echo "  run-b2-rt             run Response-box reaction-time test (needs ethics approval first)"
 	@echo "  run-c5-step           run Thermal-homeostat step test"
 	@echo "  run-c5-reactive       run Thermal-homeostat reactive control"
 	@echo "  run-c5-allostatic     run Thermal-homeostat allostatic control"
@@ -47,14 +50,24 @@ link-take:
 link-give:
 	sh tools/link.sh give
 
+link-status:
+	sh tools/link.sh status
+
 compile:
 	$(PYTHON) -m compileall -q -x '(^|/)(\.venv|venv|env)/' .
 
 check test: compile
+	$(PYTHON) tests/test_common.py
+	$(PYTHON) tests/test_clean_project.py
+	cd A0_verification_bench && $(PYTHON) tests/test_gen.py && $(PYTHON) tests/test_impl_vs_ref.py && $(PYTHON) tests/test_mutations.py
+	$(PYTHON) A1_split_brain_hil/a1_tests.py --mutations
 	$(PYTHON) C3_one_over_f/c3_selftest.py
 
 selftest:
 	$(PYTHON) C3_one_over_f/c3_selftest.py
+
+bench-sim:
+	cd A0_verification_bench && $(PYTHON) a0_bench.py --sim $(ARGS)
 
 sim:
 	@test -n "$(MODE)" || (echo "Usage: make sim MODE=hub|viz|response|onef|homeostat" >&2; exit 2)
@@ -76,13 +89,16 @@ sim-homeostat:
 	$(PYTHON) tools/sim_mcu.py homeostat
 
 run-a1:
-	cd A1_split_brain_hil && $(PYTHON) a1_host.py --port $(PORT) $(ARGS)
+	cd A1_split_brain_hil && $(PYTHON) a1_host.py live --port $(PORT) $(ARGS)
 
 run-a5:
-	cd A5_precision_array && $(PYTHON) a5_host.py --port $(PORT) $(ARGS)
+	cd A5_precision_array && $(PYTHON) a5_host.py run --port $(PORT) $(ARGS)
 
 run-b2-loopback:
 	cd B2_response_box && $(PYTHON) b2_host.py loopback --port $(PORT) $(ARGS)
+
+run-b2-bounce:
+	cd B2_response_box && $(PYTHON) b2_host.py bounce --port $(PORT) $(ARGS)
 
 run-b2-rt:
 	cd B2_response_box && $(PYTHON) b2_host.py rt --port $(PORT) $(ARGS)

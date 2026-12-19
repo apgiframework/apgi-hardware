@@ -2,6 +2,8 @@
 """C3 self-test: checks the DFA/PSD estimators and the OU-sum construction offline.
 
 python3 c3_selftest.py          (no board needed, about 1 minute)
+For the break-search controls (known breaks, no-break surrogates, shuffles, a leaky process)
+run c3_controls.py.
 
 1. white noise           -> alpha ~ 0.5
 2. random walk           -> alpha ~ 1.5
@@ -44,7 +46,8 @@ def main():
     for target in (0.9, 1.0):
         print(f"\nOU sum, target alpha {target}:")
         t, x = ou_sum(target, 40, seed=12345)
-        analyse(t, x, target)
+        r = analyse(x, 100.0, f"OU sum, target {target}")
+        print(f"  target alpha {target}: got {r['alpha']:.3f}")
 
 
 if __name__ == "__main__":

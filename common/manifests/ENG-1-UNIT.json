@@ -1,0 +1,19 @@
+{
+  "id": "ENG-1-UNIT",
+  "version": "1",
+  "status": "pending-approval",
+  "base": "CFG-CORE",
+  "params": {
+    "dt": 0.01,
+    "theta0": 0.62,
+    "tau_S": 0.3,
+    "tau_theta": 20.0,
+    "gamma_sig": 7.5,
+    "r_max": 10.0,
+    "rho_retain": 0.3,
+    "eta_theta": 0.0005
+  },
+  "eta_theta_convention": "per step; equals 0.05 s^-1 at dt 0.01 s; rescale eta_theta = 0.05*dt if dt changes",
+  "notes": "Master plan preset for controlled threshold-response tests (events suppressed, C-V imposed externally, see a1_tests.py test_eng1_unit). Engineering values to make the response observable; not fitted. Awaiting the maintainer's approval.",
+  "params_sha256": "7c59c3366fd661d7031e6e5a62cfff4a89f192243c2073b96df7e8b3ebb03866"
+}

@@ -19,7 +19,7 @@ import math
 from collections import deque
 
 M0 = math.sqrt(2.0 / math.pi)
-RESUM = 512          # exact re-summation period of the window sums (steps)
+RESUM = 64           # exact re-summation period of the window sums (steps); 512 drifted past the SSOT TC-18 bound on E4
 
 DEFAULTS = dict(
     dt=0.01, tau_S=0.3, theta0=0.35, tau_theta=20.0, theta_floor=0.0,

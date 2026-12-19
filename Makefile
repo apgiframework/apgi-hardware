@@ -4,6 +4,7 @@ PYTHON ?= python3
 PORT ?= /dev/ttyHS1
 
 .PHONY: help setup setup-board link-take link-give link-status check test compile selftest bench-sim clean
+.PHONY: golden fetch-golden stub-compile runnability run-record
 .PHONY: sim sim-hub sim-viz sim-response sim-onef sim-homeostat
 .PHONY: run-a1 run-a5 run-b2-loopback run-b2-bounce run-b2-rt run-c5-step
 .PHONY: run-c5-reactive run-c5-allostatic run-c5-apgi run-c3-analyze clean clean-preview
@@ -20,6 +21,11 @@ help:
 	@echo "  compile               compile Python sources without executing them"
 	@echo "  selftest              run the C3 DFA/PSD offline self-test"
 	@echo "  bench-sim             run the A0 verification bench against its simulated MCU"
+	@echo "  fetch-golden          download the pinned SSOT golden vectors (apgi-lean)"
+	@echo "  golden                run the golden vectors on apgi_ref and A0's implementation"
+	@echo "  stub-compile          g++ syntax check of every sketch (not the real core; CI builds that)"
+	@echo "  runnability           regenerate the runnable/pending/blocked table in RUNNABILITY.md"
+	@echo "  run-record            archive a board run (APP=A0|A1|B2 LOGS=dir) under runs/"
 	@echo "  sim-hub               run the simulated sensor hub MCU"
 	@echo "  sim-viz               run the simulated ignition visualizer MCU"
 	@echo "  sim-response          run the simulated response-box MCU"
@@ -58,13 +64,35 @@ compile:
 
 check test: compile
 	$(PYTHON) tests/test_common.py
+	$(PYTHON) tests/test_tolerance_rule.py
+	$(PYTHON) tests/test_sensor_states.py
+	$(PYTHON) tests/test_link_sh.py
+	$(PYTHON) tests/test_b2_la_compare.py
 	$(PYTHON) tests/test_clean_project.py
 	cd A0_verification_bench && $(PYTHON) tests/test_gen.py && $(PYTHON) tests/test_impl_vs_ref.py && $(PYTHON) tests/test_mutations.py
 	$(PYTHON) A1_split_brain_hil/a1_tests.py --mutations
+	@if [ -f golden/golden_vectors.json ]; then $(PYTHON) common/golden.py --impl; \
+	  else echo "golden vectors not fetched (make fetch-golden): skipped"; fi
+	$(PYTHON) tools/runnability.py --check
 	$(PYTHON) C3_one_over_f/c3_selftest.py
 
 selftest:
 	$(PYTHON) C3_one_over_f/c3_selftest.py
+
+fetch-golden:
+	sh tools/fetch_golden.sh
+
+golden:
+	$(PYTHON) common/golden.py --impl
+
+stub-compile:
+	sh tools/stub_compile.sh
+
+runnability:
+	$(PYTHON) tools/runnability.py --write
+
+run-record:
+	$(PYTHON) tools/run_record.py $(APP) $(LOGS) $(ARGS)
 
 bench-sim:
 	cd A0_verification_bench && $(PYTHON) a0_bench.py --sim $(ARGS)

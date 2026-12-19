@@ -159,6 +159,20 @@ def git_or_hash(path):
     return h.hexdigest()
 
 
+def board_identity():
+    """Which physical board ran this: read on the Linux side, never invented."""
+    def read(path):
+        try:
+            with open(path, "rb") as f:
+                return f.read().replace(b"\x00", b"").decode(errors="replace").strip()
+        except OSError:
+            return ""
+    serial = read("/sys/firmware/devicetree/base/serial-number") or read("/proc/device-tree/serial-number")
+    model = read("/sys/firmware/devicetree/base/model") or read("/proc/device-tree/model")
+    return {"board_serial": serial or "unknown (no device-tree serial-number: not a UNO Q?)",
+            "board_model": model or "unknown", "hostname": platform.node() or "unknown"}
+
+
 def provenance(app, firmware=None, extra=None):
     """Run-header provenance (plan rule 9). Fields the host cannot know are marked."""
     pkg = os.path.dirname(HERE)
@@ -171,7 +185,16 @@ def provenance(app, firmware=None, extra=None):
     d = {"app": app, "package_sha256": git_or_hash(pkg), "reference": "apgi_ref.py SSOT v1.2",
          "reference_sha256": check_reference(), "python": platform.python_version(),
          "numpy": __import__("numpy").__version__, "os_image": os_image, "kernel": platform.release(),
-         "firmware": firmware or "none", "board_core": "record by hand: arduino:zephyr version from IDE"}
+         "firmware": firmware or "none"}
+    fw = {}
+    if firmware and firmware.startswith("H,"):
+        fw = dict(kv.split("=", 1) for kv in firmware[2:].split(",") if "=" in kv)
+    core = fw.get("core", "unknown")
+    d["board_core"] = core if core != "unknown" else (
+        "unknown: firmware built without APGI_CORE_VERSION (record the IDE's arduino:zephyr version by hand)")
+    d["board_zephyr"] = fw.get("zephyr", "unknown")
+    d["firmware_built"] = fw.get("built", "unknown")
+    d.update(board_identity())
     try:
         d["board_os_build"] = subprocess.run(["cat", "/etc/buildinfo"], capture_output=True, text=True,
                                              timeout=2).stdout.strip()[:80] or "n/a"

@@ -17,12 +17,18 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-import apgi_impl as I
-import apgi_ref as R
-import bench_gen as G
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
+
+import apgi_impl as I  # noqa: E402
+import apgi_ref as R  # noqa: E402
+import bench_gen as G  # noqa: E402
+import ssot_tol as T  # noqa: E402
 
 MID, X_SCALE = 2048, 200.0          # x = (code - 2048) / 200: SD-200 noise gives x ~ unit variance
-RTOL, ATOL = 1e-9, 1e-9             # TC-04 tolerance: |a-b| <= ATOL + RTOL*max(|a|,|b|)
+# TC-04 compares implementation and reference with the SSOT rule in common/ssot_tol.py (TC-18).
 COMPARE = ("S", "theta", "r", "mu_e", "s2_e", "mu_i", "s2_i", "z_e", "z_i", "pi_e", "pi_i",
            "S_inst", "theta_eff", "B_prop")
 LOGKEYS = COMPARE + ("B", "S_decided", "theta_decided")
@@ -232,12 +238,13 @@ def compare(a, b, mask):
     for key in COMPARE:
         x, y = a[key][mask], b[key][mask]
         diff = np.abs(x - y)
-        scale = np.maximum(np.abs(x), np.abs(y))
-        bad = diff > ATOL + RTOL * scale
+        scale = np.abs(y)                       # b is the reference: SSOT scales by |ref|
+        f = T.frac(x, y)
+        bad = f > 1.0
         rel = diff / np.maximum(scale, 1e-300)
         i = int(np.argmax(diff)) if len(diff) else 0
         res[key] = dict(max_abs=float(diff.max()) if len(diff) else 0.0,
-                        max_frac=float(np.max(diff / (ATOL + RTOL * scale))) if len(diff) else 0.0,
+                        max_frac=float(np.max(f)) if len(diff) else 0.0,
                         max_rel=float(np.nanmax(np.where(scale > 1e-12, rel, 0))) if len(diff) else 0.0,
                         violations=int(bad.sum()), at=int(np.flatnonzero(mask)[i]) if len(diff) else -1)
         viol_total += int(bad.sum())

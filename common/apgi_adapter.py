@@ -29,11 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import apgi_ref as R  # noqa: E402
 
-TOL_ABS, TOL_REL = 1e-12, 1e-9          # SSOT TC-18 float64 rule: |a - ref| <= 1e-12 + 1e-9*|ref|
-
-
-def close(a, ref):
-    return abs(a - ref) <= TOL_ABS + TOL_REL * abs(ref)
+from ssot_tol import TOL_ABS, TOL_REL, close  # noqa: E402,F401  (SSOT TC-18, one definition)
 
 
 # ----------------------------------------------------------------------------- draws

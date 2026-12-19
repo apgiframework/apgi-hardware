@@ -1,0 +1,52 @@
+# Changelog
+
+Versions follow the package, not APGI. No release has been tagged yet; the next tag waits
+for the maintainer's approval.
+
+## Unreleased
+
+### Verification
+- One tolerance rule: `common/ssot_tol.py` (SSOT TC-18, |a − ref| ≤ 1e-12 + 1e-9·|ref|) used by
+  A0, A1 and the experiments; `tests/test_tolerance_rule.py` fails on any other definition.
+- Tightening A0 to that rule exposed a real drift in `apgi_impl`'s streaming window sums on
+  E4 (S up to 3.3× outside the bound near zero). Re-summation every 64 steps (was 512) fixes
+  it; host p99 per step rises from about 11 µs to 130 µs. 72/72 A0 checks pass on seeds 7,
+  11, 23 and 42.
+- SSOT golden vectors from apgi-lean, pinned by commit `01e3655b` and sha256
+  (`common/golden_pin.json`, `tools/fetch_golden.sh`, `common/golden.py`): all 13 families
+  and both 120-step trajectories pass on `apgi_ref` and on A0's implementation. A1's golden
+  check now runs instead of "not run".
+- CI (`.github/workflows/check.yml`): `make check`, stub syntax check, A0 bench in simulation
+  and the runnability check on Python 3.11, 3.12 and 3.13; every sketch built with
+  arduino-cli and `arduino:zephyr` pinned at 1.0.0.
+
+### Firmware and provenance
+- Every HELLO reply ends in `core=...,zephyr=...,built=...` (`apgi_time.h`); CI builds embed
+  the core version and check it is in the binary.
+- Log headers add `board_core`, `board_zephyr`, `firmware_built`, `board_serial`,
+  `board_model` and `hostname`; the A0 report meta carries the same fields.
+
+### Board tooling
+- `tools/link.sh`: start gate held by a background `gpioset -z`, optional lookup by line name
+  (`LINK_READY_NAME`), router state saved at `take` and restored at `give`, new `recover`, and
+  `status` reports a stale take or a dead holder. `LINK_GPIO_MODE=oneshot` keeps the 18 Dec
+  method. Tested against fake system commands (`tests/test_link_sh.py`).
+- `tools/run_raw.sh`: runs one host program in raw mode and always gives the UART back.
+- `tools/run_record.py`: archives a board run under `runs/` with commit, board identity,
+  core version and file hashes.
+- `docs/board-checklists.md`: A0, A1 and B2 board runs and the `link.sh` repeat test across
+  reboots, router restarts and host crashes.
+
+### Apps
+- Flat/rest handling in the acquisition layer: input-map key `constant_handling`
+  (`model` default, `gap` opt-in), A1 `--constant-handling`, recorded in headers.
+- `RUNNABILITY.md`, generated from `common/runnability.json` and the manifest statuses: what
+  runs now, what needs the board, what is pending or blocked. A0 E11–E20 are registered.
+- C5 marked excluded from APGI results in every log header and in a new README.
+- B2: logic-analyser procedure and `b2_la_compare.py` for absolute timing.
+- `reports/sim/2026-12-19_A0_sim_ssot-tolerance/`: archived simulator report for comparison
+  with the first board run.
+
+## 2026-12-19: v2 package (PR #1)
+- Pinned SSOT v1.2 reference, adapter, manifests, A0 bench, rebuilt A1/A3/A5/B2/C3,
+  `link.sh` start gate, LICENSE.

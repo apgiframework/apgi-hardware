@@ -11,6 +11,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import apgi_impl as I  # noqa: E402
 import apgi_ref as R  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "..", "common"))
+import ssot_tol as T  # noqa: E402
 
 KEYS = ("S", "theta", "r", "mu_e", "s2_e", "mu_i", "s2_i", "z_e", "z_i", "S_inst", "theta_eff", "B_prop", "pi_e", "pi_i")
 
@@ -47,7 +49,7 @@ def main(n=20000, seed=3):
         ign += li["B"]
         for key in KEYS:
             a, b = (lr[key] if key in lr else s[key]), li[key]
-            worst = max(worst, abs(a - b) / (1e-9 + 1e-9 * max(abs(a), abs(b))))
+            worst = max(worst, float(T.frac(b, a)))   # a = reference
     assert worst <= 1.0, worst
     print(f"apgi_impl == apgi_ref over {n} steps: worst {100 * worst:.2g}% of tolerance, {ign} ignitions, {rej} NaN rejected")
 

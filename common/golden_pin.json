@@ -1,0 +1,7 @@
+{
+  "repo": "apgiframework/apgi-lean",
+  "commit": "01e3655bff99f60d0ad188308a2c327c6ebb662a",
+  "path": "verification/python/golden_vectors.json",
+  "sha256": "a1b12ce04ea7c8122987492ad1854b8d6a45ef4b7f7a777a16450bcccf310ecb",
+  "notes": "50-digit mpmath golden vectors for SSOT v1.2. tools/fetch_golden.sh downloads this exact file; common/golden.py refuses any other content."
+}

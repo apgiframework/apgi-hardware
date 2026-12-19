@@ -44,7 +44,8 @@ void configure() {                                 // called by START only
 void hello() {                                     // metadata only
   LINK.print("H,fw="); LINK.print(FW); LINK.print(",alpha="); LINK.print(alphaTarget, 3);
   LINK.print(",seed="); LINK.print(seed); LINK.print(",K="); LINK.print(K);
-  LINK.print(",tau_min=0.01,tau_max=100,block_ms=10,running="); LINK.println(running ? 1 : 0);
+  LINK.print(",tau_min=0.01,tau_max=100,block_ms=10,running="); LINK.print(running ? 1 : 0);
+  LINK.print(','); LINK.println(APGI_BUILD_INFO);
 }
 
 void ack(const char *c, const char *r) { LINK.print("A,"); LINK.print(c); LINK.print(','); LINK.println(r); }

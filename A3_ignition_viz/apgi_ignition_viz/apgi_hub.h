@@ -113,11 +113,11 @@ static void apply_channels() {
 }
 
 static void say_hello() {
-  char b[200];
+  char b[320];
   snprintf(b, sizeof b, "H,fw=%s,build=%s,boot=%08lx,period_ms=%lu,profile=%s,enabled=0x%02x,streaming=%d,"
-           "display=%d,outputs=D6:event_led%s,cyc_per_us=%ld",
+           "display=%d,outputs=D6:event_led%s,cyc_per_us=%ld,%s",
            FW, BUILD, (unsigned long)g_boot, (unsigned long)g_period_ms, g_profile, g_enabled, g_streaming ? 1 : 0,
-           APGI_DISPLAY, APGI_DISPLAY ? ";matrix:margin" : "", (long)(g_cyc_per_us + 0.5f));
+           APGI_DISPLAY, APGI_DISPLAY ? ";matrix:margin" : "", (long)(g_cyc_per_us + 0.5f), APGI_BUILD_INFO);
   LINK.println(b);
 }
 

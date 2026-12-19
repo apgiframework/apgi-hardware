@@ -26,3 +26,9 @@ logs/
 .env
 .env.*
 *.local
+
+# SSOT golden vectors, fetched at the pinned commit by tools/fetch_golden.sh
+/golden/
+
+# A0 report folders written by a0_bench.py (archive board runs with tools/run_record.py)
+/A0_verification_bench/reports/

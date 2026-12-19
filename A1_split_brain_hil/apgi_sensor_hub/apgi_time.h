@@ -10,6 +10,33 @@
 #define APGI_DWT_CTRL   (*(volatile uint32_t *)0xE0001000u)
 #define APGI_DWT_CYCCNT (*(volatile uint32_t *)0xE0001004u)
 
+// ---- build information, appended to every HELLO reply ------------------------------
+// The core version comes from tools/compile_sketches.sh (CI), which passes
+// -DAPGI_CORE_MAJOR=x -DAPGI_CORE_MINOR=y -DAPGI_CORE_PATCH=z (numbers, so no quoting
+// problems). A build from the IDE reports "unknown": record the IDE's arduino:zephyr
+// version by hand. The Zephyr kernel version comes from <zephyr/version.h> when the core
+// exposes it to sketches.
+#define APGI_STR_(x) #x
+#define APGI_STR(x) APGI_STR_(x)
+#if defined(APGI_CORE_MAJOR) && defined(APGI_CORE_MINOR) && defined(APGI_CORE_PATCH)
+#define APGI_CORE_VERSION \
+  "arduino:zephyr@" APGI_STR(APGI_CORE_MAJOR) "." APGI_STR(APGI_CORE_MINOR) "." APGI_STR(APGI_CORE_PATCH)
+#else
+#define APGI_CORE_VERSION "unknown"
+#endif
+#if defined(__has_include)
+#if __has_include(<zephyr/version.h>)
+#include <zephyr/version.h>
+#endif
+#endif
+#ifdef KERNEL_VERSION_STRING
+#define APGI_ZEPHYR_VERSION KERNEL_VERSION_STRING
+#else
+#define APGI_ZEPHYR_VERSION "unknown"
+#endif
+static const char APGI_BUILD_INFO[] =
+    "core=" APGI_CORE_VERSION ",zephyr=" APGI_ZEPHYR_VERSION ",built=" __DATE__ " " __TIME__;
+
 static float g_cyc_per_us = 160.0f;
 
 static inline uint32_t cyc_now() { return APGI_DWT_CYCCNT; }

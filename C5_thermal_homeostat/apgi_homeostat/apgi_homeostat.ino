@@ -48,7 +48,8 @@ void apply() {
 
 void hello() {
   LINK.print("H,"); LINK.print(FW); LINK.print(",beta="); LINK.print(betaK, 0);
-  LINK.print(",r0="); LINK.print(r0, 0); LINK.print(",t_max="); LINK.println(T_MAX, 1);
+  LINK.print(",r0="); LINK.print(r0, 0); LINK.print(",t_max="); LINK.print(T_MAX, 1);
+  LINK.print(','); LINK.println(APGI_BUILD_INFO);
 }
 
 void setup() {

@@ -1,0 +1,11 @@
+{
+  "id": "CFG-CORE-R",
+  "version": "0",
+  "status": "undefined",
+  "base": "CFG-CORE",
+  "params": {
+    "delta_ref": null
+  },
+  "notes": "SSOT 11.1 names CFG-CORE plus the refractory term, but gives no delta_ref value (tau_ref default 0.3 s). Set delta_ref, change status to defined, then run common/manifest.py --rehash.",
+  "params_sha256": "2316aea6c937fd903ceb55b94a787acbac247fdcbb1001f70d1481e207883821"
+}

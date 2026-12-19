@@ -1,0 +1,30 @@
+{
+  "id": "INPUT-HY1",
+  "version": "1",
+  "profile": "HY-1",
+  "inputs": {
+    "x_e": {
+      "source": "a2",
+      "map": "(code-2048)/200 (DAC0 -> 1k -> A2, controlled error stream)",
+      "offset": 2048,
+      "scale": 200.0
+    },
+    "x_i": {
+      "source": "a3",
+      "map": "(code-2048)/200 (photoresistor divider on A3)",
+      "offset": 2048,
+      "scale": 200.0
+    },
+    "dial_role": "none",
+    "gap_limit_s": 0.25,
+    "frozen_run_samples": 50,
+    "frame_period_ms": 10,
+    "saturation_codes": [
+      0,
+      4095
+    ],
+    "saturated_handling": "invalid (declared gap)"
+  },
+  "notes": "A5 steps 1-4. Two continuous channels, CFG-CORE scope.",
+  "inputs_sha256": "759f5da59eccab40979dfbf69f934ff865de390f9ee3ba6db2b1b64ace15e95e"
+}

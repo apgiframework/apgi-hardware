@@ -1,0 +1,9 @@
+{
+  "id": "CFG-CORE",
+  "version": "1",
+  "status": "defined-by-ssot",
+  "base": null,
+  "params": {},
+  "notes": "SSOT 11.1: minimal core only; hazard sampling; additive channels. apgi_ref.CORE_DEFAULTS unchanged (theta0 0.35, gamma_sig 5, r_max 1, eta_theta 0, c/v 0, prediction learning 0). The core has no process noise, so 'process noise off' holds by construction. Allostatic feedback is inactive under these defaults.",
+  "params_sha256": "b4aca5c6334edcc8bd5c3cc40657711a3769440dbc1794e656531ce728fa2138"
+}

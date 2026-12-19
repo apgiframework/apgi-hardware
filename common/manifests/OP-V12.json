@@ -1,0 +1,13 @@
+{
+  "id": "OP-V12",
+  "version": "1",
+  "status": "defined-by-ssot",
+  "base": "CFG-CORE",
+  "params": {
+    "gamma_sig": 7.5,
+    "theta0": 0.62,
+    "r_max": 10.0
+  },
+  "notes": "Declared v1.2 operating point (apgi_ref.OP_V12). Allostatic feedback still inactive (eta_theta 0).",
+  "params_sha256": "16b61b87e84afb0064003a7f6d8e3c7540496bfb06b57f5c4a4da116c58b38d2"
+}

@@ -1,146 +1,287 @@
 #!/usr/bin/env python3
-"""A5 multichannel exteroceptive precision array (uses the apgi_sensor_hub firmware).
+"""A5 precision array, fault-first rebuild (master plan section A5), wiring profile HY-1.
 
-Each channel k is standardised against a 30 s calibration baseline, then a fast
-predictor mu_k tracks it. The prediction error e_k = x_k - mu_k has a running
-variance v_k; precision Pi_k = 1 / v_k. Instantaneous surprise is the
-precision-weighted error  S_inst = s_scale * sum_k (Pi_k / sum Pi) * |e_k|,
-which feeds the same APGI integrator as A1.
+Two continuous channels, CFG-CORE scope (no variance floor anywhere):
+    x_e = A2  <- 1 kOhm <- DAC0       controlled error stream (seeded noise, known SD)
+    x_i = A3  photoresistor divider   (3.3 V -> LDR -> A3 -> 10 kOhm -> GND)
+    D6 -> 330 Ohm -> red LED          event LED
+Firmware: A1's apgi_sensor_hub 2.x (PROFILE:HY1, GEN, DIAG, INJ commands).
+Model: common/apgi_adapter.py (pinned apgi_ref.core_step), via A1's Pipeline, so the
+acquisition layer, the sensor-state classifier and the fixed grid are the same code as A1.
 
-python3 a5_host.py [--calib-s 30] [--seed N]
-python3 a5_host.py --synthetic light:0.2    # validation: replace a channel by noise of known sigma
+    python3 a5_host.py run                 the full protocol (about 16 minutes)
+    python3 a5_host.py run --quick         short phases (for the simulator)
+    python3 a5_host.py report logs/a5_X_rows.csv   re-analyse a finished run
+
+Protocol (phase, DAC0 noise SD in input units where 1 unit = 200 codes):
+    calibrate  10 s  SD 0     noise floor of both channels (keep the LDR undisturbed)
+    sd1        60 s  SD 1.0   precision must track 1/SD^2
+    sd05       60 s  SD 0.5
+    sd2        60 s  SD 2.0
+    switch     60 s  SD 0.1   operator waves a hand over the LDR: the noisy channel swaps
+    back       60 s  SD 1.0   keep still; recovery of the LDR precision is timed
+    constant   60 s  SD 0     a healthy constant channel: may reach the clamp, occupancy reported
+    dead       30 s  A2 reads 0 (injected broken wire), then repair 30 s
+    stuck      30 s  A2 frozen at its last value, then repair 30 s
+    missing    30 s  A2 frames flagged invalid, then repair 30 s
+Faults are injected in the MCU (INJ) so the host sees them only as frames; the host logs what
+it injected. Touch, vibration and distance are NOT added here: CFG-CORE has two channels, and
+a five-way precision-normalised sum is a separate fusion extension that needs its own manifest.
 """
+from __future__ import annotations
+
 import argparse
+import csv
+import math
 import os
 import sys
 import time
 
-import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "common"))
+sys.path.insert(0, os.path.join(HERE, "..", "A1_split_brain_hil"))
+import apgi_adapter as AD          # noqa: E402
+import frames as FR                # noqa: E402
+import manifest as MF              # noqa: E402
+import sensor_states as SS         # noqa: E402
+import apgi_link as L              # noqa: E402
+import a1_host as A1               # noqa: E402
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "A1_split_brain_hil"))
-from apgi_core import APGIModel, APGIParams   # noqa: E402
-import apgi_link as L                          # noqa: E402
-from a1_host import parse_D                    # noqa: E402
+SCALE = 200.0
+# name, seconds, gen SD (units), injection on channel 0, operator prompt
+PHASES = [
+    ("calibrate", 10, 0.0, "none", "Keep the photoresistor undisturbed (noise-floor calibration)."),
+    ("sd1", 60, 1.0, "none", ""),
+    ("sd05", 60, 0.5, "none", ""),
+    ("sd2", 60, 2.0, "none", ""),
+    ("switch", 60, 0.1, "none", "NOW wave your hand slowly over the photoresistor until told to stop."),
+    ("back", 60, 1.0, "none", "STOP waving; keep the photoresistor undisturbed."),
+    ("constant", 60, 0.0, "none", ""),
+    ("dead", 30, 1.0, "dead", ""),
+    ("repair_dead", 30, 1.0, "none", ""),
+    ("stuck", 30, 1.0, "stuck", ""),
+    ("repair_stuck", 30, 1.0, "none", ""),
+    ("missing", 30, 1.0, "missing", ""),
+    ("repair_missing", 30, 1.0, "none", ""),
+]
+ROW_COLS = ["phase"] + A1.ROW_COLS
 
-CHANNELS = ["light", "ir", "vib", "touch", "dist"]
-SD_FLOOR = {"light": 0.01, "ir": 0.01, "vib": 1.0, "touch": 0.5, "dist": 0.02}
-A_MU, A_VAR = 0.10, 0.01      # predictor and error-variance rates per sample (placeholders)
+
+def run(a):
+    phases = [(n, (s / 2 if a.quick and n != "calibrate" else s), sd, inj, msg) for n, s, sd, inj, msg in PHASES]
+    man = MF.load(a.manifest, allow_pending=a.allow_pending)
+    inp = MF.load_inputs("INPUT-HY1")
+    a.period_ms = inp.inputs["frame_period_ms"]
+    link, hello = A1.open_link(a, "HY1")
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    base = a.out or os.path.join("logs", f"a5_{stamp}")
+    calib = int(phases[0][1] * 1000 / a.period_ms)
+
+    def on_diag(c, src, stim):
+        if stim:
+            link.send("DIAG")
+            print(f"  diagnostic: {src} suspected frozen, DAC0 step sent")
+        else:
+            print(f"  diagnostic: {src} suspected frozen - change its light level now (cover/uncover)")
+
+    pipe = A1.Pipeline(man, inp, a.seed, calib, on_diag=on_diag, stim_sources={"a2"})
+    raw = A1.RawLog(base + "_raw.csv", dict(MF.provenance("A5", hello), mode="A5 protocol raw frames",
+                                            manifest=man.id, input_map=inp.id, seed=a.seed))
+    log = None
+    n_ev = 0
+    starts = {}
+    link.send("GEN:0," + str(a.seed))
+    link.send("START")
+    print(f"A5 on HY-1 with {man.id}. Log: {base}_rows.csv")
+    for name, secs, sd, inj, msg in phases:
+        if L.stop_requested():
+            break
+        link.send(f"GEN:{int(round(sd * SCALE))}")
+        link.send(f"INJ:0,{inj}")
+        raw.line(time.time(), f"#PHASE,{name},sd={sd},inj0={inj}")
+        print(f"[{name}] {secs:.0f} s, DAC SD {sd} units, injection A2={inj}" + (f"\n  >>> {msg}" if msg else ""))
+        if log:
+            log.comment(f"phase={name} sd_units={sd} inj0={inj} host_s={time.time()!r}")
+        t_end = time.time() + secs
+        first = True
+        while time.time() < t_end and not L.stop_requested():
+            for line in link.read_lines():
+                raw.line(time.time(), line)
+                fr = FR.parse_D(line)
+                if fr is None:
+                    continue
+                if first:
+                    first = False
+                    starts[name] = fr["t_us"]
+                    if log:
+                        log.comment(f"phase_start {name} {fr['t_us']}")
+                rows, notes = pipe.process(fr)
+                if rows and log is None:
+                    log = AD.RowLog(base + "_rows.csv", ROW_COLS,
+                                    A1.run_header(man, inp, pipe, {"mode": "A5 protocol", "firmware": hello,
+                                                                    "raw_log": base + "_raw.csv"}))
+                    for k, v in starts.items():
+                        log.comment(f"phase_start {k} {v}")
+                for n in notes:
+                    print("  " + n)
+                    if log:
+                        log.comment(n)
+                for r in rows:
+                    r["phase"] = name
+                    log.row(r)
+                    if r["B"] and not r["held"]:
+                        n_ev += 1
+                        link.send(f"EV:{n_ev}")
+    link.send("INJ:0,none")
+    link.send("GEN:OFF")
+    link.send("STOP")
+    raw.close(); link.close()
+    if log:
+        log.close({"quick": a.quick, "grid": pipe.grid.stats, "events": n_ev,
+                   "state_counts_e": pipe.chan["e"].counts, "state_counts_i": pipe.chan["i"].counts})
+        print(f"Stopped. {log.n} rows. Analysing...\n")
+        return report(base + "_rows.csv", pipe.noise)
+    return 1
 
 
-def channel_values(s):
-    d = s["dist_mm"]
-    return {"light": s["light"], "ir": s["ir"], "vib": float(s["vib"]),
-            "touch": float(s["touch"]), "dist": 1.0 if d < 0 else min(d / 2000.0, 1.0)}
+def _f(r, k):
+    v = r.get(k, "")
+    return float(v) if v not in ("", None) else math.nan
 
 
-class PrecisionArray:
-    def __init__(self, calib_n):
-        self.calib_n = calib_n
-        self.calib = {k: [] for k in CHANNELS}
-        self.m = {}; self.sd = {}
-        self.mu = {k: 0.0 for k in CHANNELS}
-        self.v = {k: 1.0 for k in CHANNELS}
-        self.pi = {k: 1.0 for k in CHANNELS}
-        self.err = {k: 0.0 for k in CHANNELS}
+def report(path, noise=None):
+    hdr, rows = AD.read_rows(path)
+    quick = hdr.get("quick") == "True"
+    starts = {}
+    with open(path) as f:
+        for ln in f:
+            if ln.startswith("# phase_start "):
+                _, _, name, t = ln.split()
+                starts[name] = int(t)
+    settle_ticks = 1500                     # skip 3 x T_e = 15 s after each change (EMA settling)
+    if noise is None:
+        noise = eval(hdr.get("noise_floor_codes_var", "{}"), {})        # written by this program
+    nv_e = noise.get("a2", 1.0) / SCALE ** 2
+    by = {}
+    for r in rows:
+        by.setdefault(r["phase"], []).append(r)
+    checks = []
 
-    @property
-    def calibrated(self):
-        return bool(self.m)
+    def chk(name, ok, detail):
+        checks.append((name, ok, detail))
+        print(f"  [{'PASS' if ok else 'FAIL' if ok is False else 'INFO'}] {name}  ({detail})")
 
-    def update(self, vals):
-        if not self.calibrated:
-            for k in CHANNELS:
-                self.calib[k].append(vals[k])
-            if len(self.calib["light"]) >= self.calib_n:
-                for k in CHANNELS:
-                    a = np.array(self.calib[k])
-                    self.m[k] = float(a.mean()); self.sd[k] = max(float(a.std()), SD_FLOOR[k])
-            return None
-        for k in CHANNELS:
-            z = (vals[k] - self.m[k]) / self.sd[k]
-            e = z - self.mu[k]
-            self.mu[k] += A_MU * e
-            self.v[k] += A_VAR * (e * e - self.v[k])
-            self.pi[k] = 1.0 / max(self.v[k], 1e-6)
-            self.err[k] = e
-        tot = sum(self.pi.values())
-        return sum(self.pi[k] / tot * abs(self.err[k]) for k in CHANNELS)
+    def tail(ph):
+        rs = by.get(ph, [])
+        return rs[settle_ticks:] if len(rs) > settle_ticks + 100 else rs[len(rs) // 2:]
+
+    def mean(rs, k):
+        xs = [_f(r, k) for r in rs if r.get(k) not in ("", None)]
+        return sum(xs) / len(xs) if xs else math.nan
+
+    def share(rs):
+        de = mean([{"d": abs(_f(r, "drive_e"))} for r in rs], "d")
+        di = mean([{"d": abs(_f(r, "drive_i"))} for r in rs], "d")
+        return de / (de + di) if de + di > 0 else math.nan
+
+    def weight(rs):
+        return mean([{"w": _f(r, "pi_rel_e") / (_f(r, "pi_rel_e") + _f(r, "pi_rel_i"))} for r in rs], "w")
+
+    print("Phase summary (after the first 15 s of each phase, or its second half if shorter):")
+    print(f"{'phase':16s}{'rows':>6s}{'pi_e':>9s}{'pi_i':>9s}{'w_e':>7s}{'share_e':>9s}{'clamp':>7s}  states(e)")
+    for ph in [p[0] for p in PHASES]:
+        rs = tail(ph)
+        if not by.get(ph):
+            print(f"{ph:16s}{0:6d}   (no model rows: channel excluded or model paused)")
+            continue
+        st = {}
+        for r in by[ph]:
+            st[r["state_e"]] = st.get(r["state_e"], 0) + 1
+        print(f"{ph:16s}{len(by[ph]):6d}{mean(rs, 'pi_e'):9.3f}{mean(rs, 'pi_i'):9.3f}{weight(rs):7.3f}"
+              f"{share(rs):9.3f}{mean(rs, 'clamp_pi'):7.2f}  {st}")
+    print("\nChecks:")
+    tol = 0.10 if not quick else 0.25
+    pis = {}
+    for ph, sd in (("sd05", 0.5), ("sd1", 1.0), ("sd2", 2.0)):
+        exp = 1.0 / (sd * sd + nv_e)
+        got = mean(tail(ph), "pi_e")
+        pis[ph] = got
+        chk(f"precision tracks 1/SD^2 at SD {sd}", abs(got / exp - 1) <= tol,
+            f"mean Pi_e {got:.4f}, expected {exp:.4f} ({100 * (got / exp - 1):+.1f}%, tolerance {tol:.0%})")
+    chk("precision ordering SD 0.5 > 1 > 2", pis["sd05"] > pis["sd1"] > pis["sd2"],
+        ", ".join(f"{k} {v:.3f}" for k, v in pis.items()))
+    w1, w4 = weight(tail("sd1")), weight(tail("switch"))
+    pi_i1, pi_i4 = mean(tail("sd1"), "pi_i"), mean(tail("switch"), "pi_i")
+    chk("switching the noisy channel moves precision and drive share together",
+        w4 > w1 and pi_i4 < pi_i1 and share(tail("switch")) > share(tail("sd1")),
+        f"w_e {w1:.3f} -> {w4:.3f}, Pi_i {pi_i1:.3f} -> {pi_i4:.3f}, share_e {share(tail('sd1')):.3f} -> "
+        f"{share(tail('switch')):.3f} (needs the operator's hand on the LDR)")
+    rec = recovery(by.get("back", []), "pi_i", pi_i1)
+    chk("LDR precision recovery time after the switch", None, rec)
+    cst = by.get("constant", [])
+    chk("constant channel: processed, clamp occupancy reported", bool(cst),
+        f"rows {len(cst)}, Pi clamp occupancy {mean(cst, 'clamp_pi'):.2f}, states "
+        f"{sorted(set(r['state_e'] for r in cst))}")
+    gap_ticks = 25
+    for fault in ("dead", "stuck", "missing"):
+        rs = by.get(fault, [])
+        unflagged = [r for r in rs if r["raw_e"] not in ("", None) and r["state_e"] not in SS.USABLE]
+        chk(f"{fault}: a flagged reading never reaches the model", not unflagged,
+            f"{len(unflagged)} rows used a fresh value from an unusable channel")
+        flag = next((i for i, r in enumerate(rs) if r["state_e"] not in SS.USABLE), None)
+        if flag is None:
+            chk(f"{fault}: classified", False, "the fault was never classified")
+            continue
+        t_flag = next((int(r["t_us"]) for r in rs[flag:] if r["t_us"]), None)
+        det = (t_flag - starts[fault]) / 1000 if t_flag and fault in starts else math.nan
+        after = rs[flag:]
+        chk(f"{fault}: classified as {sorted(set(r['state_e'] for r in after))}", True,
+            f"detected {det:.0f} ms after injection (declared frozen run length 50 frames); "
+            f"before that the fault is indistinguishable from a valid reading")
+        chk(f"{fault}: loses influence once flagged (model paused within the gap limit)",
+            len(after) <= gap_ticks + 1, f"{len(after)} model ticks after flagging, all held-forward")
+        rep = by.get("repair_" + fault, [])
+        t_res = next((int(r["t_us"]) for r in rep if r["t_us"]), None)
+        rl = (t_res - starts.get("repair_" + fault, t_res)) / 1000 if t_res else math.nan
+        chk(f"{fault}: recovery after repair", None,
+            f"model resumed in a new segment {rl:.0f} ms after repair; " + recovery(rep, "pi_e", pis["sd1"]))
+    bad = [c for c in checks if c[1] is False]
+    print(f"\n{sum(1 for c in checks if c[1])} passed, {len(bad)} failed, "
+          f"{sum(1 for c in checks if c[1] is None)} informational")
+    return 1 if bad else 0
+
+
+def recovery(rs, key, target):
+    if not rs:
+        return "no model rows after repair"
+    t0 = int(rs[0]["tick"])
+    seg0 = rs[0]["seg"]
+    for r in rs:
+        v = _f(r, key)
+        if not math.isnan(v) and abs(v / target - 1) <= 0.10:
+            return (f"{key} within 10% of its earlier level {(int(r['tick']) - t0) * 0.01:.1f} s after "
+                    "resuming (the new segment restarts the estimators at Sigma = 1)")
+    return f"{key} not back within 10% during the phase"
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=["run", "report"])
+    ap.add_argument("file", nargs="?")
+    ap.add_argument("--manifest", default="CFG-CORE")
+    ap.add_argument("--allow-pending", action="store_true")
+    ap.add_argument("--seed", type=int, default=12345)
+    ap.add_argument("--quick", action="store_true", help="phases one sixth as long (simulator only)")
     ap.add_argument("--port", default=L.DEFAULT_PORT)
     ap.add_argument("--baud", type=int, default=L.DEFAULT_BAUD)
-    ap.add_argument("--period-ms", type=int, default=20)
-    ap.add_argument("--calib-s", type=float, default=30)
-    ap.add_argument("--seed", type=int, default=12345)
-    ap.add_argument("--minutes", type=float, default=0)
-    ap.add_argument("--synthetic", default=None, help="CHANNEL:SIGMA, e.g. light:0.2 (standardised units)")
-    ap.add_argument("--gain", type=float, default=0.15, help="maps weighted error to the 0..1 range of theta")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
-
-    syn_ch, syn_sigma = None, None
-    if a.synthetic:
-        syn_ch, s = a.synthetic.split(":"); syn_sigma = float(s)
-        if syn_ch not in CHANNELS:
-            sys.exit(f"channel must be one of {CHANNELS}")
-    syn_rng = np.random.default_rng(a.seed + 1)
-
-    L.require_router_stopped(); L.install_stop_handler()
-    link = L.Link(a.port, a.baud)
-    hello = link.wait_for("H,", 3, resend="HELLO")
-    if not hello:
-        sys.exit("No reply from the MCU. Is apgi_sensor_hub uploaded, and is the router stopped?")
-    link.send(f"RATE:{a.period_ms}")
-
-    params = APGIParams()
-    model = APGIModel(params, seed=a.seed)
-    arr = PrecisionArray(int(a.calib_s * 1000 / a.period_ms))
-    cols = ["mcu_ms"] + CHANNELS + [f"pi_{k}" for k in CHANNELS] + [f"w_{k}" for k in CHANNELS] + \
-           ["s_inst", "S", "theta", "ign"]
-    meta = model.meta(); meta.update(app="A5", firmware=hello, a_mu=A_MU, a_var=A_VAR,
-                                     calib_s=a.calib_s, gain=a.gain, synthetic=a.synthetic or "none")
-    out = a.out or L.timestamped("a5")
-    log = L.CsvLog(out, cols, meta)
-    print(f"A5 running; keep the sensors undisturbed for the {a.calib_s:.0f} s calibration. Log: {out}")
-    last, n = None, 0
-    pi_sum, pi_n = 0.0, 0          # running mean of the synthetic channel's precision
-    t_end = time.time() + 60 * a.minutes if a.minutes else None
-    while not L.stop_requested() and (t_end is None or time.time() < t_end):
-        for line in link.read_lines():
-            s = parse_D(line)
-            if s is None:
-                continue
-            vals = channel_values(s)
-            if syn_ch and arr.calibrated:
-                vals[syn_ch] = arr.m[syn_ch] + arr.sd[syn_ch] * syn_sigma * syn_rng.standard_normal()
-            s_inst = arr.update(vals)
-            dt_ms = a.period_ms if last is None else (s["mcu_ms"] - last) & 0xFFFFFFFF
-            last = s["mcu_ms"]
-            if s_inst is None:
-                continue
-            ign = model.step_sample(dt_ms, 0, 0, 0, s_inst=a.gain * s_inst)
-            tot = sum(arr.pi.values())
-            log.row([s["mcu_ms"]] + [vals[k] for k in CHANNELS] + [arr.pi[k] for k in CHANNELS] +
-                    [arr.pi[k] / tot for k in CHANNELS] + [model.s_inst, model.S, model.theta, len(ign)])
-            if ign:
-                link.send("IGN")
-            n += 1
-            if syn_ch and n > 10 * 1000 // a.period_ms:     # skip 10 s of predictor warm-up
-                pi_sum += arr.pi[syn_ch]; pi_n += 1
-            if n % 250 == 0:
-                w = " ".join(f"{k}={arr.pi[k]/tot:.2f}" for k in CHANNELS)
-                print(f"t={s['mcu_ms']/1000:7.1f}s weights: {w}  ignitions={model.n_ign}")
-                if syn_ch:
-                    expect = (2 - A_MU) / (2 * syn_sigma ** 2)
-                    if pi_n:
-                        m = pi_sum / pi_n
-                        print(f"   synthetic {syn_ch}: mean Pi={m:.3f} over {pi_n} samples, "
-                              f"expected {expect:.3f} ({100*(m/expect-1):+.1f}%; pass if within 5%)")
-    log.close(); link.close()
-    print(f"Stopped. Log flushed to {out}")
+    if a.cmd == "report":
+        if not a.file:
+            sys.exit("report needs a rows file")
+        sys.exit(report(a.file))
+    L.install_stop_handler()
+    sys.exit(run(a))
 
 
 if __name__ == "__main__":

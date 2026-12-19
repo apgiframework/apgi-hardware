@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Live DFA / spectrum dashboard for an A1 (or A5) log.
+"""Live DFA / spectrum dashboard for an A1 (or A5) rows log.
 
-python3 dfa_monitor.py logs/a1_YYYYmmdd_HHMMSS.csv [--column S] [--window-s 120]
+python3 dfa_monitor.py logs/a1_live_YYYYmmdd_HHMMSS_rows.csv [--column theta_post] [--window-s 120]
+Analyse theta_post, S_post, B (events) and x_e separately (master plan C3); never pool them.
+Time comes from the model tick (dt from the run header), not from host clocks.
 Then open http://<boardname>.local:8080 on the Mac. Refreshes every 5 s.
 
 Pre-registered analysis band (edit here, before you look at results):
@@ -28,14 +30,24 @@ STATUS = {"text": "waiting for data"}
 
 
 def read_tail(path, column, max_rows):
+    dt = 0.01
     with open(path) as f:
-        lines = [ln for ln in f if not ln.startswith("#")]
+        lines = []
+        for ln in f:
+            if ln.startswith("# dt=") or ln.startswith("# effective_dt="):
+                dt = float(ln.split("=", 1)[1])
+            if not ln.startswith("#"):
+                lines.append(ln)
     if len(lines) < 2:
         return None, None
     header = lines[0].strip().split(",")
-    ci, ti = header.index(column), header.index("mcu_ms")
-    rows = [ln.split(",") for ln in lines[-max_rows:] if ln[0].isdigit()]
-    t = np.array([float(r[ti]) for r in rows]) / 1000.0
+    ci, ti, si = header.index(column), header.index("tick"), header.index("seg")
+    rows = [ln.rstrip("\n").split(",") for ln in lines[-max_rows:] if ln[0].isdigit()]
+    if not rows:
+        return None, None
+    last_seg = rows[-1][si]
+    rows = [r for r in rows if r[si] == last_seg]          # never analyse across a segment split
+    t = np.array([float(r[ti]) for r in rows]) * dt
     x = np.array([float(r[ci]) for r in rows])
     return t, x
 
@@ -90,7 +102,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv")
-    ap.add_argument("--column", default="S")
+    ap.add_argument("--column", default="theta_post")
     ap.add_argument("--window-s", type=float, default=120)
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--once", action="store_true", help="render once to dfa.png and exit")

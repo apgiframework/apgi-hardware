@@ -24,7 +24,7 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
-from apgi_core import APGIModel, APGIParams   # noqa: E402
+from demo_standin import APGIModel, APGIParams   # noqa: E402  (NOT APGI v1.2; C5 is not yet rebuilt)
 import apgi_link as L                          # noqa: E402
 from dfa import read_log                       # noqa: E402
 

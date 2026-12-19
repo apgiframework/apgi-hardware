@@ -41,19 +41,19 @@ State as of 2026-12-19, for APGI v1.2.
 
 - **Model path is single.** Every app that reports APGI results calls `apgi_ref.core_step` through the adapter. The old stand-in model survives as `common/demo_standin.py`, labelled "not APGI v1.2", and only C5 still uses it.
 - **Board contact:** the A1 acquisition firmware has streamed frames on `/dev/ttyHS1` on a real UNO Q, and its host program has logged them. The rebuilt 2.0 sketches have so far been compiled against a stub only, not yet with the `arduino:zephyr` core and not yet run on the board.
-- **Simulator-tested:** A0 passes 72 checks in simulation and catches all three seeded SSOT-prohibited bugs. A1 passes 31 acceptance tests and catches 9 of 9 mutations. A3, A5, B2 and C3 pass their simulator runs.
+- **Simulator-tested:** A0 passes 72 checks in simulation and catches all three seeded SSOT-prohibited bugs. A1 passes 31 acceptance tests and catches 9 of 9 mutations; its SSOT golden-vector check is not run, because the vector file lives in apgi-lean. A3, A5, B2 and C3 pass their simulator runs.
 - **Transport:** every app uses the raw internal UART (`tools/link.sh take`). Bridge, the routine mode in the master plan, is not built yet.
 - **Out of scope:** human-participant data. The B2 response box ships with loopback and bounce tests only; `rt` mode with a person needs ethics approval, consent and screening first.
-- **One command to check the package (no board needed):** `python3 tests/test_common.py`
+- **One command to check the package (no board needed):** `make check` (package consistency, A0 generator, implementation-vs-reference and mutation tests, A1 acceptance and mutation tests, C3 self-test). `make bench-sim` runs the full A0 bench against its simulated MCU.
 
 ## Quickstart
 
 ```bash
 git clone https://github.com/apgiframework/apgi-hardware && cd apgi-hardware
 
-# Laptop, no board: package consistency, acceptance tests, mutation suite
-python3 tests/test_common.py
-python3 A1_split_brain_hil/a1_tests.py --mutations
+# Laptop, no board (Python 3 with numpy and scipy; the A0 generator test also needs g++)
+make check                            # every board-free test
+make bench-sim                        # A0 bench, 72 checks, simulated MCU
 
 # Laptop, no board: run any host program against the line-protocol simulator
 python3 tools/sim_mcu.py hub          # prints a pseudo-terminal path; pass it with --port
@@ -71,7 +71,7 @@ cd A1_split_brain_hil && python3 a1_host.py live --minutes 10
 sh ../tools/link.sh give                         # hand the UART back: App Lab works again
 ```
 
-`link.sh take` matters because stopping `arduino-router` resets the MCU and holds the "Linux ready" line low; with the default startup mode ("Wait for Linux") the sketch never starts until that line is raised again.
+`link.sh take` matters because stopping `arduino-router` resets the MCU and holds the "Linux ready" line low; with the default startup mode ("Wait for Linux") the sketch never starts until that line is raised again. `take` raises it (gpiochip1 line 70) after stopping the router, and `sh tools/link.sh status` shows who holds the UART and the state of that line. The line is set with `gpioset -t0`, which worked on the board on 18 Dec 2026, but the Debian man page does not promise the line keeps its state after gpioset exits; a held line (`gpioset -z`), lookup by line name and restoring the router's earlier state are still to do.
 
 ## Apps
 

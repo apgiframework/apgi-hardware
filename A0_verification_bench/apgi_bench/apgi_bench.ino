@@ -73,7 +73,8 @@ void sayHello() {
   LINK.print("H,"); LINK.print(FW);
   LINK.print(",dac_bits=12,adc_bits=12,settle_us="); LINK.print(SETTLE_US);
   LINK.print(",max_seg="); LINK.print(BENCH_MAX_SEG);
-  LINK.print(",cyc_per_us="); LINK.println(g_cyc_per_us, 2);
+  LINK.print(",cyc_per_us="); LINK.print(g_cyc_per_us, 2);
+  LINK.print(','); LINK.println(APGI_BUILD_INFO);
 }
 
 void beginSegment() {

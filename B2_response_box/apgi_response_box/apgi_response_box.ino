@@ -184,9 +184,10 @@ void service() {
 
 void handle(char *cmd) {
   if (!strcmp(cmd, "HELLO")) {
-    char b[160];
+    char b[280];
     snprintf(b, sizeof b, "H,fw=%s,cyc_per_us=%ld,keys=D4;D7;D11;D12,stim=D6,loop=D5,lockout_us=%lu,tie_us=%lu,"
-             "state=%d", FW, (long)(g_cyc_per_us + 0.5f), (unsigned long)LOCKOUT_US, (unsigned long)TIE_US, state);
+             "state=%d,%s", FW, (long)(g_cyc_per_us + 0.5f), (unsigned long)LOCKOUT_US, (unsigned long)TIE_US, state,
+             APGI_BUILD_INFO);
     LINK.println(b);
     return;
   }

@@ -104,7 +104,8 @@ one PNG per experiment. The exit code is 0 only if every check passed.
 
 Every experiment also checks that the MCU played exactly the seeded sequence
 (every echoed DAC code equals the host's replay) and TC-04 (all 14 compared
-variables within 1e-9 + 1e-9·|x|, identical ignitions).
+variables within the SSOT TC-18 rule, |a − ref| ≤ 1e-12 + 1e-9·|ref|, from
+`common/ssot_tol.py`, identical ignitions).
 
 Bench parameters: SSOT v1.2 core defaults, operating point OP-V12 (γ_sig 7.5,
 θ₀ 0.62, r_max 10 s⁻¹), τ_θ = 10 s, δ_reset = 0.2 (E6 adds δ_ref = 0.2, E9 sets
@@ -124,8 +125,15 @@ These are bench choices that make each property visible, not adopted values.
 
 ## Status
 
-Tested in simulation only: all 72 checks pass with the default analogue model, with
-three other noise seeds and with a three-times noisier, less linear model; the serial
+Tightening TC-04 from 1e-9 + 1e-9·max(|a|,|b|) to the SSOT rule exposed a real
+drift: on E4's measured run the implementation's running window sums, re-summed every
+512 steps, put S up to 3.3× outside the bound (|Δ| 5.6e-11 where S is near zero). The
+windows are now re-summed every 64 steps; E4 passes with S at 0.25% of the bound, at
+the cost of host p99 rising from about 11 µs to 130 µs per step (budget 2 ms).
+
+
+Tested in simulation only: all 72 checks pass under the SSOT TC-18 rule with the default
+analogue model and with three other noise seeds (11, 23, 42; 19 Dec 2026) and with a three-times noisier, less linear model; the serial
 path was tested through a pseudo-terminal; three deliberately wrong implementations
 (uncentred drive, double retention, ε_t inside its own window) are each caught by
 TC-04 and by a behaviour check; the generator in `bench_gen.h` is compiled

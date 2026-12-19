@@ -1,0 +1,2167 @@
+{
+ "meta": {
+  "created": "2026-12-19 18:56:21 UTC",
+  "mode": "SIMULATION (no board)",
+  "firmware": "simulated MCU",
+  "host": "vm x86_64 Python 3.13.18 numpy 2.5.5",
+  "apgi_ref_sha256": "3bf6e598875616db",
+  "apgi_impl_sha256": "ba2d33ab2a82b810",
+  "tolerance": "|a - ref| <= 1e-12 + 1e-09*|ref| (SSOT TC-18)",
+  "input_map": "x = (code \u2212 2048) / 200",
+  "bench_params": "{\"theta0\": 0.62, \"tau_theta\": 10.0, \"delta_reset\": 0.2, \"gamma_sig\": 7.5, \"r_max\": 10.0}",
+  "package_sha256": "294630461d56566781b06e72671dcb5e863e71dfc567200746be60ca00d7efe7",
+  "board_core": "unknown: firmware built without APGI_CORE_VERSION (record the IDE's arduino:zephyr version by hand)",
+  "board_zephyr": "unknown",
+  "firmware_built": "unknown",
+  "board_serial": "unknown (no device-tree serial-number: not a UNO Q?)",
+  "board_model": "unknown",
+  "os_image": "Ubuntu 24.04.5 LTS",
+  "kernel": "6.18.44-fc-v3140"
+ },
+ "results": [
+  {
+   "id": "E0",
+   "name": "DAC\u2192ADC calibration",
+   "objective": "Characterise the analogue path so later deviations can be attributed",
+   "seed": 100,
+   "dt_mode": "nominal",
+   "param_changes": {},
+   "checks": [
+    {
+     "layer": "math",
+     "name": "seeded sequence reproduced",
+     "ok": true,
+     "value": "1650 echoed DAC code pairs vs the host's replay of seed 100",
+     "criterion": "every code identical (bench_gen.h == bench_gen.py)"
+    },
+    {
+     "layer": "timing",
+     "name": "link",
+     "ok": null,
+     "value": "0 unplanned losses, 0 overruns",
+     "criterion": "informational"
+    },
+    {
+     "layer": "analog",
+     "name": "A0\u2192A2 gain",
+     "ok": true,
+     "value": "0.9961",
+     "criterion": "0.9 to 1.1 ADC code per DAC code"
+    },
+    {
+     "layer": "analog",
+     "name": "A0\u2192A2 offset",
+     "ok": true,
+     "value": "+5.6 codes",
+     "criterion": "|offset| \u2264 100 codes"
+    },
+    {
+     "layer": "analog",
+     "name": "A0\u2192A2 linearity",
+     "ok": true,
+     "value": "R\u00b2 0.999999, INL 1.7 codes",
+     "criterion": "R\u00b2 \u2265 0.9995 over codes 256..3840"
+    },
+    {
+     "layer": "analog",
+     "name": "A0\u2192A2 noise",
+     "ok": true,
+     "value": "SD 1.37 codes",
+     "criterion": "\u2264 6 codes (wiring sanity)"
+    },
+    {
+     "layer": "analog",
+     "name": "A0\u2192A2 crosstalk",
+     "ok": true,
+     "value": "+0.0015",
+     "criterion": "|slope| \u2264 0.01 code/code"
+    },
+    {
+     "layer": "analog",
+     "name": "A0\u2192A2 rails",
+     "ok": null,
+     "value": "code 0 reads 58, code 4095 reads 4028",
+     "criterion": "informational (DAC output buffer range)"
+    },
+    {
+     "layer": "analog",
+     "name": "A1\u2192A3 gain",
+     "ok": true,
+     "value": "1.003",
+     "criterion": "0.9 to 1.1 ADC code per DAC code"
+    },
+    {
+     "layer": "analog",
+     "name": "A1\u2192A3 offset",
+     "ok": true,
+     "value": "-1.3 codes",
+     "criterion": "|offset| \u2264 100 codes"
+    },
+    {
+     "layer": "analog",
+     "name": "A1\u2192A3 linearity",
+     "ok": true,
+     "value": "R\u00b2 1.000000, INL 1.3 codes",
+     "criterion": "R\u00b2 \u2265 0.9995 over codes 256..3840"
+    },
+    {
+     "layer": "analog",
+     "name": "A1\u2192A3 noise",
+     "ok": true,
+     "value": "SD 1.27 codes",
+     "criterion": "\u2264 6 codes (wiring sanity)"
+    },
+    {
+     "layer": "analog",
+     "name": "A1\u2192A3 crosstalk",
+     "ok": true,
+     "value": "+0.0015",
+     "criterion": "|slope| \u2264 0.01 code/code"
+    },
+    {
+     "layer": "analog",
+     "name": "A1\u2192A3 rails",
+     "ok": null,
+     "value": "code 0 reads 52, code 4095 reads 4049",
+     "criterion": "informational (DAC output buffer range)"
+    }
+   ],
+   "metrics": {
+    "A0\u2192A2": {
+     "gain": 0.9960584135691893,
+     "offset": 5.594312583967677,
+     "r2": 0.9999994942609561,
+     "inl_max": 1.7313479623821877,
+     "noise_sd": 1.3683180815491593,
+     "crosstalk": 0.001510865338549292,
+     "code0_reads": 58.27272727272727,
+     "code4095_reads": 4028.0454545454545
+    },
+    "A1\u2192A3": {
+     "gain": 1.003001322492163,
+     "offset": -1.2846394984328298,
+     "r2": 0.9999995422652381,
+     "inl_max": 1.29028213166157,
+     "noise_sd": 1.2698638165386524,
+     "crosstalk": 0.001495611085954961,
+     "code0_reads": 52.27272727272727,
+     "code4095_reads": 4049.181818181818
+    }
+   },
+   "tc04": null,
+   "samples": 1650,
+   "plot": "E0.png"
+  },
+  {
+   "id": "E1",
+   "name": "Gaussian noise",
+   "objective": "Zero-mean excess surprise (TC-07)",
+   "seed": 101,
+   "dt_mode": "nominal",
+   "param_changes": {},
+   "checks": [
+    {
+     "layer": "math",
+     "name": "seeded sequence reproduced",
+     "ok": true,
+     "value": "7000 echoed DAC code pairs vs the host's replay of seed 101",
+     "criterion": "every code identical (bench_gen.h == bench_gen.py)"
+    },
+    {
+     "layer": "math",
+     "name": "TC-04 implementation = reference (measured inputs)",
+     "ok": true,
+     "value": "0 violations, 0 ignition mismatches over 7000 samples \u00d7 14 variables; worst S_inst at 0.04% of tolerance (|\u0394| 3.6e-15)",
+     "criterion": "|a - ref| <= 1e-12 + 1e-09*|ref| (SSOT TC-18) everywhere, identical B"
+    },
+    {
+     "layer": "analog",
+     "name": "analogue effect on the model",
+     "ok": null,
+     "value": "max |S(measured) \u2212 S(commanded)| 0.0565; ignitions 6 vs 6",
+     "criterion": "informational: what the DAC\u2192ADC path changes, separate from the math layer"
+    },
+    {
+     "layer": "analog",
+     "name": "ADC residual after E0 calibration",
+     "ok": null,
+     "value": "RMS A2 1.56, A3 1.54 codes",
+     "criterion": "informational"
+    },
+    {
+     "layer": "timing",
+     "name": "link",
+     "ok": null,
+     "value": "0 unplanned losses, 0 overruns",
+     "criterion": "informational"
+    },
+    {
+     "layer": "behaviour",
+     "name": "TC-07 mean S_inst (measured input)",
+     "ok": true,
+     "value": "+0.0119 (SE 0.0102)",
+     "criterion": "|mean| \u2264 4\u00b7SE + 0.02 = 0.0609"
+    },
+    {
+     "layer": "math",
+     "name": "mean S_inst on commanded codes",
+     "ok": null,
+     "value": "+0.0118 (SE 0.0102)",
+     "criterion": "informational: same statistic without the analogue path"
+    },
+    {
+     "layer": "behaviour",
+     "name": "TC-14 operating point",
+     "ok": null,
+     "value": "\u03b3\u03b8\u2080 4.650, floor 0.0095, baseline 0.095/s predicted; observed 0.067/s (4 in 60 s)",
+     "criterion": "informational (observed includes noise in S)"
+    }
+   ],
+   "metrics": {
+    "mean_S_inst": 0.011871517000897825,
+    "se": 0.010216838351647732,
+    "ignitions": 4,
+    "rate": 0.06666666666666667,
+    "gamma_sig_theta0": 4.65,
+    "propensity_floor": 0.009471043581946106,
+    "baseline_rate": 0.09471043581946106
+   },
+   "tc04": {
+    "S": {
+     "max_abs": 6.453171330633722e-16,
+     "max_frac": 0.00018730643029489248,
+     "max_rel": 5.2117534530884184e-12,
+     "violations": 0,
+     "at": 3582
+    },
+    "theta": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "r": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "z_e": {
+     "max_abs": 1.7763568394002505e-15,
+     "max_frac": 2.898133330232297e-05,
+     "max_rel": 3.0014133110805404e-13,
+     "violations": 0,
+     "at": 6495
+    },
+    "z_i": {
+     "max_abs": 3.552713678800501e-15,
+     "max_frac": 1.4845372454574345e-05,
+     "max_rel": 2.948895983341241e-12,
+     "violations": 0,
+     "at": 2
+    },
+    "pi_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "pi_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "S_inst": {
+     "max_abs": 3.552713678800501e-15,
+     "max_frac": 0.00039501808487951554,
+     "max_rel": 1.3696944965462111e-12,
+     "violations": 0,
+     "at": 2
+    },
+    "theta_eff": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "B_prop": {
+     "max_abs": 3.3306690738754696e-16,
+     "max_frac": 5.041789848991603e-06,
+     "max_rel": 5.4845771233074794e-15,
+     "violations": 0,
+     "at": 11
+    },
+    "B_mismatch": 0,
+    "violations": 0,
+    "ok": true
+   },
+   "samples": 7000,
+   "plot": "E1.png"
+  },
+  {
+   "id": "E2",
+   "name": "Positive and negative pulses",
+   "objective": "Sign symmetry (TC-09)",
+   "seed": 102,
+   "dt_mode": "nominal",
+   "param_changes": {},
+   "checks": [
+    {
+     "layer": "math",
+     "name": "seeded sequence reproduced",
+     "ok": true,
+     "value": "7000 echoed DAC code pairs vs the host's replay of seed 102",
+     "criterion": "every code identical (bench_gen.h == bench_gen.py)"
+    },
+    {
+     "layer": "math",
+     "name": "TC-04 implementation = reference (measured inputs)",
+     "ok": true,
+     "value": "0 violations, 0 ignition mismatches over 7000 samples \u00d7 14 variables; worst S at 0.018% of tolerance (|\u0394| 3.7e-16)",
+     "criterion": "|a - ref| <= 1e-12 + 1e-09*|ref| (SSOT TC-18) everywhere, identical B"
+    },
+    {
+     "layer": "analog",
+     "name": "analogue effect on the model",
+     "ok": null,
+     "value": "max |S(measured) \u2212 S(commanded)| 0.00524; ignitions 4 vs 4",
+     "criterion": "informational: what the DAC\u2192ADC path changes, separate from the math layer"
+    },
+    {
+     "layer": "analog",
+     "name": "ADC residual after E0 calibration",
+     "ok": null,
+     "value": "RMS A2 1.55, A3 1.61 codes",
+     "criterion": "informational"
+    },
+    {
+     "layer": "timing",
+     "name": "link",
+     "ok": null,
+     "value": "0 unplanned losses, 0 overruns",
+     "criterion": "informational"
+    },
+    {
+     "layer": "math",
+     "name": "TC-09 exact sign symmetry (x \u2192 \u2212x)",
+     "ok": true,
+     "value": "max \u0394S_inst 0.0e+00, max |z+z'| 0.0e+00, \u0394B 0",
+     "criterion": "identical trajectory (\u2264 1e-12, same ignitions)"
+    },
+    {
+     "layer": "behaviour",
+     "name": "TC-09 + vs \u2212 pulses (measured)",
+     "ok": true,
+     "value": "mean S_inst in pulse + 0.7593 vs \u2212 0.7939 (n=30/30), \u0394 -0.0345, SE 0.0938",
+     "criterion": "|\u0394| \u2264 max(4\u00b7SE, 5% of mean) = 0.3753"
+    },
+    {
+     "layer": "analog",
+     "name": "asymmetry added by the DAC\u2192ADC path",
+     "ok": true,
+     "value": "\u0394 measured -0.0345 vs \u0394 commanded -0.0346: path adds +0.0001",
+     "criterion": "|added| \u2264 2% of mean = 0.0155"
+    }
+   ],
+   "metrics": {
+    "pos": 0.7593438396758001,
+    "neg": 0.7938604758191067,
+    "diff": -0.03451663614330658,
+    "se": 0.09382134099554254,
+    "mirror_max_dS": 0.0
+   },
+   "tc04": {
+    "S": {
+     "max_abs": 3.7470027081099033e-16,
+     "max_frac": 0.00018439634278469597,
+     "max_rel": 1.1695702516733778e-11,
+     "violations": 0,
+     "at": 5694
+    },
+    "theta": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "r": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "z_e": {
+     "max_abs": 1.7763568394002505e-15,
+     "max_frac": 6.477600324766516e-05,
+     "max_rel": 1.2336500678311255e-12,
+     "violations": 0,
+     "at": 4597
+    },
+    "z_i": {
+     "max_abs": 1.7763568394002505e-15,
+     "max_frac": 2.566639980932776e-05,
+     "max_rel": 1.3269664321886643e-13,
+     "violations": 0,
+     "at": 5
+    },
+    "pi_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "pi_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "S_inst": {
+     "max_abs": 1.7763568394002505e-15,
+     "max_frac": 0.00016186360647318357,
+     "max_rel": 3.2595221149447857e-13,
+     "violations": 0,
+     "at": 5
+    },
+    "theta_eff": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "B_prop": {
+     "max_abs": 4.440892098500626e-16,
+     "max_frac": 3.087363784160695e-06,
+     "max_rel": 3.577077864506544e-15,
+     "violations": 0,
+     "at": 1099
+    },
+    "B_mismatch": 0,
+    "violations": 0,
+    "ok": true
+   },
+   "samples": 7000,
+   "plot": "E2.png"
+  },
+  {
+   "id": "E3",
+   "name": "Increasing variance",
+   "objective": "Precision adaptation",
+   "seed": 103,
+   "dt_mode": "nominal",
+   "param_changes": {},
+   "checks": [
+    {
+     "layer": "math",
+     "name": "seeded sequence reproduced",
+     "ok": true,
+     "value": "13500 echoed DAC code pairs vs the host's replay of seed 103",
+     "criterion": "every code identical (bench_gen.h == bench_gen.py)"
+    },
+    {
+     "layer": "math",
+     "name": "TC-04 implementation = reference (measured inputs)",
+     "ok": true,
+     "value": "0 violations, 0 ignition mismatches over 13500 samples \u00d7 14 variables; worst S_inst at 0.059% of tolerance (|\u0394| 1.1e-14)",
+     "criterion": "|a - ref| <= 1e-12 + 1e-09*|ref| (SSOT TC-18) everywhere, identical B"
+    },
+    {
+     "layer": "analog",
+     "name": "analogue effect on the model",
+     "ok": null,
+     "value": "max |S(measured) \u2212 S(commanded)| 0.16; ignitions 13 vs 14",
+     "criterion": "informational: what the DAC\u2192ADC path changes, separate from the math layer"
+    },
+    {
+     "layer": "analog",
+     "name": "ADC residual after E0 calibration",
+     "ok": null,
+     "value": "RMS A2 1.55, A3 1.62 codes",
+     "criterion": "informational"
+    },
+    {
+     "layer": "timing",
+     "name": "link",
+     "ok": null,
+     "value": "0 unplanned losses, 0 overruns",
+     "criterion": "informational"
+    },
+    {
+     "layer": "behaviour",
+     "name": "\u03a0_e tracks variance, SD 100 codes",
+     "ok": true,
+     "value": "median \u03a0_e 3.755 vs 1/var(measured) 3.968 (commanded 4.000)",
+     "criterion": "within \u00b120% of 1/var of the measured input"
+    },
+    {
+     "layer": "behaviour",
+     "name": "\u03a0_e tracks variance, SD 200 codes",
+     "ok": true,
+     "value": "median \u03a0_e 1.030 vs 1/var(measured) 1.029 (commanded 1.000)",
+     "criterion": "within \u00b120% of 1/var of the measured input"
+    },
+    {
+     "layer": "behaviour",
+     "name": "\u03a0_e tracks variance, SD 400 codes",
+     "ok": true,
+     "value": "median \u03a0_e 0.246 vs 1/var(measured) 0.246 (commanded 0.250)",
+     "criterion": "within \u00b120% of 1/var of the measured input"
+    },
+    {
+     "layer": "behaviour",
+     "name": "\u03a0_e tracks variance, SD 600 codes",
+     "ok": true,
+     "value": "median \u03a0_e 0.119 vs 1/var(measured) 0.114 (commanded 0.111)",
+     "criterion": "within \u00b120% of 1/var of the measured input"
+    },
+    {
+     "layer": "behaviour",
+     "name": "\u03a0_e tracks variance, SD 300 codes",
+     "ok": true,
+     "value": "median \u03a0_e 0.419 vs 1/var(measured) 0.452 (commanded 0.444)",
+     "criterion": "within \u00b120% of 1/var of the measured input"
+    },
+    {
+     "layer": "behaviour",
+     "name": "\u03a0_e ordering follows the variance steps",
+     "ok": true,
+     "value": "3.755 > 1.030 > 0.246 > 0.119 < 0.419",
+     "criterion": "strictly monotone with SD"
+    },
+    {
+     "layer": "behaviour",
+     "name": "TC-10 precision inside clamp",
+     "ok": true,
+     "value": "range 0.111..3.935",
+     "criterion": "[\u03a0_min, \u03a0_max] = [0.1, 10]"
+    }
+   ],
+   "metrics": {
+    "median_pi": [
+     3.755357137649372,
+     1.0295392428065666,
+     0.24577435953209528,
+     0.11877683901946481,
+     0.41916380741363624
+    ],
+    "expected_measured": [
+     3.968105215090701,
+     1.0288861316825197,
+     0.24572618972530919,
+     0.1143917176116094,
+     0.45161545354197735
+    ],
+    "expected_commanded": [
+     4.0,
+     1.0,
+     0.25,
+     0.1111111111111111,
+     0.4444444444444444
+    ]
+   },
+   "tc04": {
+    "S": {
+     "max_abs": 1.9984014443252818e-15,
+     "max_frac": 0.0002878905281632506,
+     "max_rel": 1.545371963609686e-11,
+     "violations": 0,
+     "at": 3510
+    },
+    "theta": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "r": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "z_e": {
+     "max_abs": 1.0658141036401503e-14,
+     "max_frac": 2.239461814611597e-05,
+     "max_rel": 1.264688801746522e-13,
+     "violations": 0,
+     "at": 2
+    },
+    "z_i": {
+     "max_abs": 2.220446049250313e-15,
+     "max_frac": 2.0721829061472615e-05,
+     "max_rel": 2.0815990113827837e-12,
+     "violations": 0,
+     "at": 9209
+    },
+    "pi_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "pi_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "S_inst": {
+     "max_abs": 1.0658141036401503e-14,
+     "max_frac": 0.0005949155880565326,
+     "max_rel": 4.719952068639719e-12,
+     "violations": 0,
+     "at": 2
+    },
+    "theta_eff": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "B_prop": {
+     "max_abs": 3.2751579226442118e-15,
+     "max_frac": 1.0838039711125447e-05,
+     "max_rel": 1.1127717592627514e-14,
+     "violations": 0,
+     "at": 3509
+    },
+    "B_mismatch": 0,
+    "violations": 0,
+    "ok": true
+   },
+   "samples": 13500,
+   "plot": "E3.png"
+  },
+  {
+   "id": "E4",
+   "name": "Constant input",
+   "objective": "Threshold recovery",
+   "seed": 104,
+   "dt_mode": "nominal",
+   "param_changes": {},
+   "checks": [
+    {
+     "layer": "math",
+     "name": "seeded sequence reproduced",
+     "ok": true,
+     "value": "5800 echoed DAC code pairs vs the host's replay of seed 104",
+     "criterion": "every code identical (bench_gen.h == bench_gen.py)"
+    },
+    {
+     "layer": "math",
+     "name": "TC-04 implementation = reference (measured inputs)",
+     "ok": true,
+     "value": "0 violations, 0 ignition mismatches over 5800 samples \u00d7 14 variables; worst S at 2.6% of tolerance (|\u0394| 4.5e-13)",
+     "criterion": "|a - ref| <= 1e-12 + 1e-09*|ref| (SSOT TC-18) everywhere, identical B"
+    },
+    {
+     "layer": "analog",
+     "name": "analogue effect on the model",
+     "ok": null,
+     "value": "max |S(measured) \u2212 S(commanded)| 18.8; ignitions 35 vs 21",
+     "criterion": "informational: what the DAC\u2192ADC path changes, separate from the math layer"
+    },
+    {
+     "layer": "analog",
+     "name": "ADC residual after E0 calibration",
+     "ok": null,
+     "value": "RMS A2 1.53, A3 1.58 codes",
+     "criterion": "informational"
+    },
+    {
+     "layer": "timing",
+     "name": "link",
+     "ok": null,
+     "value": "0 unplanned losses, 0 overruns",
+     "criterion": "informational"
+    },
+    {
+     "layer": "behaviour",
+     "name": "\u03b8 was raised before the constant phase",
+     "ok": true,
+     "value": "\u03b8 = 3.494 (\u03b8\u2080 0.62)",
+     "criterion": "\u03b8 \u2212 \u03b8\u2080 \u2265 0.5 after forced ignitions"
+    },
+    {
+     "layer": "math",
+     "name": "recovery time constant (measured run)",
+     "ok": true,
+     "value": "\u03c4_fit 10 s from 5 ignition-free stretches",
+     "criterion": "\u03c4_\u03b8 = 10.0 s \u00b1 1%"
+    },
+    {
+     "layer": "behaviour",
+     "name": "threshold recovers under constant input (commanded codes)",
+     "ok": true,
+     "value": "0 ignitions; \u03b8_end 0.67264 = \u03b8\u2080 + 1.83% of the excess (pure decay 0.67264)",
+     "criterion": "no ignitions, exact \u03c4_\u03b8 decay, \u2264 5% excess left after 40 s"
+    },
+    {
+     "layer": "analog",
+     "name": "same phase on the measured ADC values",
+     "ok": null,
+     "value": "14 ignitions; \u03b8_end 1.7919 (41% of the excess left); \u03a0_e median 6.27, at \u03a0_max on 44% of steps",
+     "criterion": "informational: ADC noise on a constant DAC is standardised to unit z and amplified up to \u03a0_max/\u03a0\u0304 (see notes)"
+    },
+    {
+     "layer": "behaviour",
+     "name": "\u03b8 never below \u03b8_floor",
+     "ok": true,
+     "value": "min \u03b8 0.6200",
+     "criterion": "\u03b8 \u2265 \u03b8_floor = 0"
+    }
+   ],
+   "metrics": {
+    "theta_start": 3.4938152317967437,
+    "theta_end_measured": 1.7918551845931092,
+    "theta_end_commanded": 0.672635762018536,
+    "tau_fit": 9.999999999999853,
+    "ignitions_constant_measured": 14,
+    "ignitions_constant_commanded": 0
+   },
+   "tc04": {
+    "S": {
+     "max_abs": 4.509725926027386e-13,
+     "max_frac": 0.02576912026469899,
+     "max_rel": 6.368866359120889e-11,
+     "violations": 0,
+     "at": 2814
+    },
+    "theta": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "r": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "z_e": {
+     "max_abs": 1.7005952201998298e-11,
+     "max_frac": 0.015963442458880563,
+     "max_rel": 1.597844137964176e-11,
+     "violations": 0,
+     "at": 2302
+    },
+    "z_i": {
+     "max_abs": 8.102407633714392e-13,
+     "max_frac": 0.0004107528467887552,
+     "max_rel": 4.1159814411189316e-13,
+     "violations": 0,
+     "at": 2807
+    },
+    "pi_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "pi_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "S_inst": {
+     "max_abs": 5.339506614632228e-12,
+     "max_frac": 0.004508647562299116,
+     "max_rel": 4.512457854817783e-12,
+     "violations": 0,
+     "at": 2302
+    },
+    "theta_eff": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "B_prop": {
+     "max_abs": 1.0824674490095276e-14,
+     "max_frac": 3.626206656734621e-05,
+     "max_rel": 3.3785713201253642e-12,
+     "violations": 0,
+     "at": 5098
+    },
+    "B_mismatch": 0,
+    "violations": 0,
+    "ok": true
+   },
+   "samples": 5800,
+   "plot": "E4.png"
+  },
+  {
+   "id": "E5",
+   "name": "Identical repeated stimulus",
+   "objective": "State-dependent ignition",
+   "seed": 105,
+   "dt_mode": "nominal",
+   "param_changes": {},
+   "checks": [
+    {
+     "layer": "math",
+     "name": "seeded sequence reproduced",
+     "ok": true,
+     "value": "19000 echoed DAC code pairs vs the host's replay of seed 105",
+     "criterion": "every code identical (bench_gen.h == bench_gen.py)"
+    },
+    {
+     "layer": "math",
+     "name": "TC-04 implementation = reference (measured inputs)",
+     "ok": true,
+     "value": "0 violations, 0 ignition mismatches over 19000 samples \u00d7 14 variables; worst S_inst at 0.029% of tolerance (|\u0394| 5.2e-14)",
+     "criterion": "|a - ref| <= 1e-12 + 1e-09*|ref| (SSOT TC-18) everywhere, identical B"
+    },
+    {
+     "layer": "analog",
+     "name": "analogue effect on the model",
+     "ok": null,
+     "value": "max |S(measured) \u2212 S(commanded)| 0.00552; ignitions 38 vs 38",
+     "criterion": "informational: what the DAC\u2192ADC path changes, separate from the math layer"
+    },
+    {
+     "layer": "analog",
+     "name": "ADC residual after E0 calibration",
+     "ok": null,
+     "value": "RMS A2 1.59, A3 1.62 codes",
+     "criterion": "informational"
+    },
+    {
+     "layer": "timing",
+     "name": "link",
+     "ok": null,
+     "value": "0 unplanned losses, 0 overruns",
+     "criterion": "informational"
+    },
+    {
+     "layer": "behaviour",
+     "name": "identical stimulus, state-dependent P(hit)",
+     "ok": true,
+     "value": "Spearman \u03c1(\u03b8_eff at onset, P_hit) = -0.636, permutation p = 0.0002, 60 pulses",
+     "criterion": "\u03c1 \u2264 \u22120.5 and p < 0.01 (P_hit = 1 \u2212 exp(\u2212r_max\u00b7\u03a3 B_t\u00b7dt), EQ-OBS-1)"
+    },
+    {
+     "layer": "behaviour",
+     "name": "P_hit by state",
+     "ok": true,
+     "value": "mean P_hit 0.227 when \u03b8_eff \u2264 0.99 vs 0.097 above",
+     "criterion": "lower when \u03b8_eff is higher"
+    },
+    {
+     "layer": "behaviour",
+     "name": "observed ignitions by state",
+     "ok": null,
+     "value": "0.30 vs 0.10 (n = 30/30); the same 900-code, 20-sample step on both channels every time",
+     "criterion": "informational (single draws per pulse)"
+    }
+   ],
+   "metrics": {
+    "rho": -0.6358432898027231,
+    "p_value": 0.0001999600079984003,
+    "n_pulses": 60,
+    "p_hit_low": 0.22658182405628133,
+    "p_hit_high": 0.09685884968444437
+   },
+   "tc04": {
+    "S": {
+     "max_abs": 1.7208456881689926e-15,
+     "max_frac": 0.000166465349352211,
+     "max_rel": 4.480189717928427e-12,
+     "violations": 0,
+     "at": 2
+    },
+    "theta": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "r": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "z_e": {
+     "max_abs": 2.220446049250313e-15,
+     "max_frac": 0.00010457044843736887,
+     "max_rel": 6.9387215361672414e-12,
+     "violations": 0,
+     "at": 792
+    },
+    "z_i": {
+     "max_abs": 5.1514348342607263e-14,
+     "max_frac": 2.8358545861447218e-05,
+     "max_rel": 1.167267479058702e-13,
+     "violations": 0,
+     "at": 2
+    },
+    "pi_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "pi_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "S_inst": {
+     "max_abs": 5.1514348342607263e-14,
+     "max_frac": 0.0002915714741992451,
+     "max_rel": 2.3403252293639852e-12,
+     "violations": 0,
+     "at": 2
+    },
+    "theta_eff": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "B_prop": {
+     "max_abs": 2.831068712794149e-15,
+     "max_frac": 9.829554325685568e-06,
+     "max_rel": 9.870199695279422e-15,
+     "violations": 0,
+     "at": 5
+    },
+    "B_mismatch": 0,
+    "violations": 0,
+    "ok": true
+   },
+   "samples": 19000,
+   "plot": "E5.png"
+  },
+  {
+   "id": "E6",
+   "name": "Forced ignition",
+   "objective": "Exactly-once reset (TC-12)",
+   "seed": 106,
+   "dt_mode": "nominal",
+   "param_changes": {
+    "delta_ref": 0.2
+   },
+   "checks": [
+    {
+     "layer": "math",
+     "name": "seeded sequence reproduced",
+     "ok": true,
+     "value": "7000 echoed DAC code pairs vs the host's replay of seed 106",
+     "criterion": "every code identical (bench_gen.h == bench_gen.py)"
+    },
+    {
+     "layer": "math",
+     "name": "TC-04 implementation = reference (measured inputs)",
+     "ok": true,
+     "value": "0 violations, 0 ignition mismatches over 7000 samples \u00d7 14 variables; worst S_inst at 0.033% of tolerance (|\u0394| 1.8e-15)",
+     "criterion": "|a - ref| <= 1e-12 + 1e-09*|ref| (SSOT TC-18) everywhere, identical B"
+    },
+    {
+     "layer": "analog",
+     "name": "analogue effect on the model",
+     "ok": null,
+     "value": "max |S(measured) \u2212 S(commanded)| 0.00604; ignitions 42 vs 42",
+     "criterion": "informational: what the DAC\u2192ADC path changes, separate from the math layer"
+    },
+    {
+     "layer": "analog",
+     "name": "ADC residual after E0 calibration",
+     "ok": null,
+     "value": "RMS A2 1.55, A3 1.57 codes",
+     "criterion": "informational"
+    },
+    {
+     "layer": "timing",
+     "name": "link",
+     "ok": null,
+     "value": "0 unplanned losses, 0 overruns",
+     "criterion": "informational"
+    },
+    {
+     "layer": "behaviour",
+     "name": "every forced draw ignited",
+     "ok": true,
+     "value": "40/40",
+     "criterion": "u = 0 forces B = 1"
+    },
+    {
+     "layer": "math",
+     "name": "TC-12 exactly once (implementation)",
+     "ok": true,
+     "value": "42 ignitions: one \u03b4_reset 42, one \u03b4_ref 42, one \u03c1_retain 42",
+     "criterion": "every ignition explained by exactly 1 application of each (0 and 2 rejected)"
+    },
+    {
+     "layer": "math",
+     "name": "no reset without ignition (implementation)",
+     "ok": true,
+     "value": "0 unexplained non-ignition steps",
+     "criterion": "0"
+    },
+    {
+     "layer": "math",
+     "name": "TC-12 exactly once (reference)",
+     "ok": true,
+     "value": "42 ignitions: one \u03b4_reset 42, one \u03b4_ref 42, one \u03c1_retain 42",
+     "criterion": "every ignition explained by exactly 1 application of each (0 and 2 rejected)"
+    },
+    {
+     "layer": "math",
+     "name": "no reset without ignition (reference)",
+     "ok": true,
+     "value": "0 unexplained non-ignition steps",
+     "criterion": "0"
+    },
+    {
+     "layer": "math",
+     "name": "TC-11 \u03b8_eff is read-out only",
+     "ok": true,
+     "value": "max |\u03b8_eff \u2212 \u03b8 \u2212 r| 2.2e-16; \u03b8 updates explained without r (above)",
+     "criterion": "\u03b8_eff = \u03b8 + r(t) here, and \u03b8 never absorbs r or \u03b8_eff"
+    }
+   ],
+   "metrics": {
+    "implementation": {
+     "ign": 42,
+     "theta1": 42,
+     "r1": 42,
+     "S1": 42,
+     "nonign_bad": 0
+    },
+    "reference": {
+     "ign": 42,
+     "theta1": 42,
+     "r1": 42,
+     "S1": 42,
+     "nonign_bad": 0
+    }
+   },
+   "tc04": {
+    "S": {
+     "max_abs": 4.996003610813204e-16,
+     "max_frac": 0.00016281477495548455,
+     "max_rel": 2.958773598224726e-12,
+     "violations": 0,
+     "at": 6126
+    },
+    "theta": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "r": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "z_e": {
+     "max_abs": 1.7763568394002505e-15,
+     "max_frac": 2.0041795795670324e-05,
+     "max_rel": 8.661586603715948e-14,
+     "violations": 0,
+     "at": 6255
+    },
+    "z_i": {
+     "max_abs": 1.7763568394002505e-15,
+     "max_frac": 2.28553853266049e-05,
+     "max_rel": 2.0147149481482432e-13,
+     "violations": 0,
+     "at": 1978
+    },
+    "pi_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "pi_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "S_inst": {
+     "max_abs": 1.7763568394002505e-15,
+     "max_frac": 0.0003320017841240113,
+     "max_rel": 1.038178502629501e-10,
+     "violations": 0,
+     "at": 1978
+    },
+    "theta_eff": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "B_prop": {
+     "max_abs": 1.249000902703301e-16,
+     "max_frac": 2.5687050550851326e-06,
+     "max_rel": 3.729196612437192e-15,
+     "violations": 0,
+     "at": 34
+    },
+    "B_mismatch": 0,
+    "violations": 0,
+    "ok": true
+   },
+   "samples": 7000,
+   "plot": "E6.png"
+  },
+  {
+   "id": "E7",
+   "name": "Missing samples",
+   "objective": "Failure handling (TC-13)",
+   "seed": 107,
+   "dt_mode": "nominal",
+   "param_changes": {},
+   "checks": [
+    {
+     "layer": "math",
+     "name": "seeded sequence reproduced",
+     "ok": true,
+     "value": "6750 echoed DAC code pairs vs the host's replay of seed 107",
+     "criterion": "every code identical (bench_gen.h == bench_gen.py)"
+    },
+    {
+     "layer": "math",
+     "name": "TC-04 implementation = reference (measured inputs)",
+     "ok": true,
+     "value": "0 violations, 0 ignition mismatches over 6750 samples \u00d7 14 variables; worst S_inst at 0.054% of tolerance (|\u0394| 2.2e-15)",
+     "criterion": "|a - ref| <= 1e-12 + 1e-09*|ref| (SSOT TC-18) everywhere, identical B"
+    },
+    {
+     "layer": "analog",
+     "name": "analogue effect on the model",
+     "ok": null,
+     "value": "max |S(measured) \u2212 S(commanded)| 1.64; ignitions 6 vs 6",
+     "criterion": "informational: what the DAC\u2192ADC path changes, separate from the math layer"
+    },
+    {
+     "layer": "analog",
+     "name": "ADC residual after E0 calibration",
+     "ok": null,
+     "value": "RMS A2 1.54, A3 1.57 codes",
+     "criterion": "informational"
+    },
+    {
+     "layer": "timing",
+     "name": "link",
+     "ok": null,
+     "value": "0 unplanned losses, 0 overruns",
+     "criterion": "informational"
+    },
+    {
+     "layer": "behaviour",
+     "name": "every injected gap detected",
+     "ok": true,
+     "value": "250/250 planned samples missing, in 52 gaps",
+     "criterion": "all planned gaps found by index"
+    },
+    {
+     "layer": "timing",
+     "name": "no unplanned losses",
+     "ok": true,
+     "value": "0 unplanned",
+     "criterion": "0 (else: link loss, reported separately)"
+    },
+    {
+     "layer": "math",
+     "name": "TC-13 missing sample rejected (implementation)",
+     "ok": true,
+     "value": "250 NaN steps rejected, state unchanged: True",
+     "criterion": "NaN input raises; state identical before/after"
+    },
+    {
+     "layer": "math",
+     "name": "TC-13 missing sample rejected (reference)",
+     "ok": true,
+     "value": "250 rejected",
+     "criterion": "NonFiniteInputError on every missing sample"
+    },
+    {
+     "layer": "math",
+     "name": "agreement right after each gap",
+     "ok": true,
+     "value": "51 first-samples-after-gap inside the TC-04 match",
+     "criterion": "TC-04 holds through gaps"
+    }
+   ],
+   "metrics": {
+    "planned": 250,
+    "detected": 250,
+    "unplanned": 0,
+    "gaps": 52
+   },
+   "tc04": {
+    "S": {
+     "max_abs": 6.245004513516506e-16,
+     "max_frac": 0.00020652298220259007,
+     "max_rel": 2.191490571459449e-12,
+     "violations": 0,
+     "at": 2077
+    },
+    "theta": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "r": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "z_e": {
+     "max_abs": 1.7763568394002505e-15,
+     "max_frac": 3.409286543874275e-05,
+     "max_rel": 3.642860551037392e-12,
+     "violations": 0,
+     "at": 2041
+    },
+    "z_i": {
+     "max_abs": 1.7763568394002505e-15,
+     "max_frac": 1.389636605561046e-05,
+     "max_rel": 2.828008188503826e-14,
+     "violations": 0,
+     "at": 1145
+    },
+    "pi_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "pi_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "S_inst": {
+     "max_abs": 2.220446049250313e-15,
+     "max_frac": 0.000543372123197223,
+     "max_rel": 2.948464953647278e-12,
+     "violations": 0,
+     "at": 5809
+    },
+    "theta_eff": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "B_prop": {
+     "max_abs": 3.3306690738754696e-16,
+     "max_frac": 3.928727495144628e-06,
+     "max_rel": 4.506799734448391e-15,
+     "violations": 0,
+     "at": 14
+    },
+    "B_mismatch": 0,
+    "violations": 0,
+    "ok": true
+   },
+   "samples": 7000,
+   "plot": "E7.png"
+  },
+  {
+   "id": "E8",
+   "name": "Frozen sensor",
+   "objective": "Precision bounds (TC-10)",
+   "seed": 108,
+   "dt_mode": "nominal",
+   "param_changes": {},
+   "checks": [
+    {
+     "layer": "math",
+     "name": "seeded sequence reproduced",
+     "ok": true,
+     "value": "7500 echoed DAC code pairs vs the host's replay of seed 108",
+     "criterion": "every code identical (bench_gen.h == bench_gen.py)"
+    },
+    {
+     "layer": "math",
+     "name": "TC-04 implementation = reference (measured inputs)",
+     "ok": true,
+     "value": "0 violations, 0 ignition mismatches over 7500 samples \u00d7 14 variables; worst S at 0.04% of tolerance (|\u0394| 3.4e-15)",
+     "criterion": "|a - ref| <= 1e-12 + 1e-09*|ref| (SSOT TC-18) everywhere, identical B"
+    },
+    {
+     "layer": "analog",
+     "name": "analogue effect on the model",
+     "ok": null,
+     "value": "max |S(measured) \u2212 S(commanded)| 1.89e+07; ignitions 12 vs 4",
+     "criterion": "informational: what the DAC\u2192ADC path changes, separate from the math layer"
+    },
+    {
+     "layer": "analog",
+     "name": "ADC residual after E0 calibration",
+     "ok": null,
+     "value": "RMS A2 1.56, A3 1.56 codes",
+     "criterion": "informational"
+    },
+    {
+     "layer": "timing",
+     "name": "link",
+     "ok": null,
+     "value": "0 unplanned losses, 0 overruns",
+     "criterion": "informational"
+    },
+    {
+     "layer": "behaviour",
+     "name": "TC-10 precision bounds",
+     "ok": true,
+     "value": "\u03a0_e 0.944..10.000, \u03a0_i 0.924..1.030",
+     "criterion": "both inside [0.1, 10] at every step"
+    },
+    {
+     "layer": "behaviour",
+     "name": "clamp engages on the frozen channel",
+     "ok": true,
+     "value": "\u03a0_e at \u03a0_max on 54% of frozen steps",
+     "criterion": "\u2265 30% (\u03a3_e decays with T_e = 5 s)"
+    },
+    {
+     "layer": "behaviour",
+     "name": "S_inst bounded below",
+     "ok": true,
+     "value": "min -8.777",
+     "criterion": "\u2265 \u2212(\u03a0_max/\u03a0\u0304\u2091 + \u03a0_max/\u03a0\u0304\u1d62)\u00b7m\u2080 = -15.958"
+    },
+    {
+     "layer": "math",
+     "name": "TC-13 all states finite",
+     "ok": true,
+     "value": "True",
+     "criterion": "no NaN/Inf from a zero-variance window"
+    },
+    {
+     "layer": "behaviour",
+     "name": "ignitions in the settled frozen phase",
+     "ok": null,
+     "value": "0",
+     "criterion": "informational (drive is negative)"
+    },
+    {
+     "layer": "behaviour",
+     "name": "first samples after unfreezing",
+     "ok": null,
+     "value": "max |z_e| 5.75e+07, max S 1.89e+07",
+     "criterion": "informational: \u03c3_ref \u2248 0 makes z \u2248 \u03b5/\u03b5_stab; finite, but large (see notes)"
+    }
+   ],
+   "metrics": {
+    "pi_at_max": 0.542,
+    "S_inst_min": -8.777254885564098,
+    "z_after_unfreeze": 57500000.00000001,
+    "S_after_unfreeze": 18850734.20289004,
+    "steps": 7500,
+    "precision_clamped_fraction": 0.19,
+    "ne_clamped_fraction": 0.0
+   },
+   "tc04": {
+    "S": {
+     "max_abs": 3.4416913763379853e-15,
+     "max_frac": 0.0004001341970045594,
+     "max_rel": 1.2881941203029317e-11,
+     "violations": 0,
+     "at": 5819
+    },
+    "theta": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "r": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "z_e": {
+     "max_abs": 4.440892098500626e-15,
+     "max_frac": 1.3569230070626167e-05,
+     "max_rel": 3.468234013510825e-13,
+     "violations": 0,
+     "at": 5620
+    },
+    "z_i": {
+     "max_abs": 3.552713678800501e-15,
+     "max_frac": 1.7340724192932432e-05,
+     "max_rel": 3.4704814845436624e-13,
+     "violations": 0,
+     "at": 7
+    },
+    "pi_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "pi_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "S_inst": {
+     "max_abs": 2.842170943040401e-14,
+     "max_frac": 0.00018096406749827063,
+     "max_rel": 3.204339947048521e-13,
+     "violations": 0,
+     "at": 5501
+    },
+    "theta_eff": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "B_prop": {
+     "max_abs": 5.551115123125783e-16,
+     "max_frac": 1.0222688270861782e-05,
+     "max_rel": 2.6692119904678918e-14,
+     "violations": 0,
+     "at": 5664
+    },
+    "B_mismatch": 0,
+    "violations": 0,
+    "ok": true
+   },
+   "samples": 7500,
+   "plot": "E8.png"
+  },
+  {
+   "id": "E9",
+   "name": "Variable integration step",
+   "objective": "Hazard invariance (TC-06)",
+   "seed": 109,
+   "dt_mode": "measured",
+   "param_changes": {
+    "delta_reset": 0.0
+   },
+   "checks": [
+    {
+     "layer": "math",
+     "name": "seeded sequence reproduced",
+     "ok": true,
+     "value": "19000 echoed DAC code pairs vs the host's replay of seed 109",
+     "criterion": "every code identical (bench_gen.h == bench_gen.py)"
+    },
+    {
+     "layer": "math",
+     "name": "TC-04 implementation = reference (measured inputs)",
+     "ok": true,
+     "value": "0 violations, 0 ignition mismatches over 19000 samples \u00d7 14 variables; worst S_inst at 0.044% of tolerance (|\u0394| 5.8e-15)",
+     "criterion": "|a - ref| <= 1e-12 + 1e-09*|ref| (SSOT TC-18) everywhere, identical B"
+    },
+    {
+     "layer": "analog",
+     "name": "analogue effect on the model",
+     "ok": null,
+     "value": "max |S(measured) \u2212 S(commanded)| 0.00609; ignitions 20 vs 21",
+     "criterion": "informational: what the DAC\u2192ADC path changes, separate from the math layer"
+    },
+    {
+     "layer": "analog",
+     "name": "ADC residual after E0 calibration",
+     "ok": null,
+     "value": "RMS A2 1.53, A3 1.59 codes",
+     "criterion": "informational"
+    },
+    {
+     "layer": "timing",
+     "name": "link",
+     "ok": null,
+     "value": "0 unplanned losses, 0 overruns",
+     "criterion": "informational"
+    },
+    {
+     "layer": "timing",
+     "name": "EQ-STEP-1 for every measured dt",
+     "ok": true,
+     "value": "dt 4.96..20.04 ms",
+     "criterion": "dt \u2264 min(\u03c4_S, \u03c4_\u03b8, T)/10 = 30 ms"
+    },
+    {
+     "layer": "math",
+     "name": "TC-06 hazard sampler: P(\u22651 ignition per 2 s window)",
+     "ok": true,
+     "value": "5 ms 0.2069 / 10 ms 0.2072 / 20 ms 0.2074 (spread \u00d71.0020)",
+     "criterion": "same measured propensity resampled at 5/10/20 ms: spread \u2264 \u00d71.03"
+    },
+    {
+     "layer": "math",
+     "name": "TC-06 hazard sampler: expected ignitions per window",
+     "ok": true,
+     "value": "5 ms 0.2938 / 10 ms 0.2928 / 20 ms 0.2899",
+     "criterion": "spread \u2264 \u00d71.03"
+    },
+    {
+     "layer": "math",
+     "name": "TC-06 negative control: per-step Bernoulli(B_t)",
+     "ok": true,
+     "value": "5 ms 5.907 / 10 ms 2.958 / 20 ms 1.479 expected ignitions (\u00d73.99)",
+     "criterion": "not dt-invariant: 5 ms / 20 ms \u2265 3 (ideal 4)"
+    },
+    {
+     "layer": "behaviour",
+     "name": "full model on the measured signal: P_hit per window",
+     "ok": null,
+     "value": "5 ms 0.165 / 10 ms 0.194 / 20 ms 0.205 / 10\u00b13 ms 0.191",
+     "criterion": "informational: see the S noise line below"
+    },
+    {
+     "layer": "behaviour",
+     "name": "baseline SD of S by step size",
+     "ok": null,
+     "value": "5 ms 0.066 / 10 ms 0.090 / 20 ms 0.117 / 10\u00b13 ms 0.085",
+     "criterion": "informational: per-sample white input gives Var(S) \u221d \u03bb \u221d dt (a property of the input, not the sampler)"
+    },
+    {
+     "layer": "behaviour",
+     "name": "observed ignition fraction per window",
+     "ok": null,
+     "value": "5 ms 0.24 (n=17) / 10 ms 0.18 (n=17) / 20 ms 0.18 (n=17) / 10\u00b13 ms 0.24 (n=17)",
+     "criterion": "informational"
+    }
+   ],
+   "metrics": {
+    "sampler": {
+     "5ms": [
+      0.20694764584803313,
+      0.2938006653716347,
+      0.9674607867736577,
+      5.9067513728813585
+     ],
+     "10ms": [
+      0.20715164415721973,
+      0.2927550891427642,
+      0.839618294785825,
+      2.9581163946824685
+     ],
+     "20ms": [
+      0.2073518064694853,
+      0.28991345237504845,
+      0.6198366766542418,
+      1.4794551761426111
+     ]
+    },
+    "blocks": [
+     {
+      "period_ms": 5.0,
+      "jitter_ms": 0.0,
+      "windows": 17,
+      "hazard": 0.164527635320867,
+      "empirical": 0.23529411764705882,
+      "S_sd_baseline": 0.06623489288123717
+     },
+     {
+      "period_ms": 10.0,
+      "jitter_ms": 0.0,
+      "windows": 17,
+      "hazard": 0.1935152636802543,
+      "empirical": 0.17647058823529413,
+      "S_sd_baseline": 0.08950459821410664
+     },
+     {
+      "period_ms": 20.0,
+      "jitter_ms": 0.0,
+      "windows": 17,
+      "hazard": 0.2045060082661792,
+      "empirical": 0.17647058823529413,
+      "S_sd_baseline": 0.11700300644105478
+     },
+     {
+      "period_ms": 10.0,
+      "jitter_ms": 3.0,
+      "windows": 17,
+      "hazard": 0.19107744899732845,
+      "empirical": 0.23529411764705882,
+      "S_sd_baseline": 0.08493483237886537
+     }
+    ]
+   },
+   "tc04": {
+    "S": {
+     "max_abs": 8.049116928532385e-16,
+     "max_frac": 0.00034875708788716965,
+     "max_rel": 1.6652406425769037e-11,
+     "violations": 0,
+     "at": 9023
+    },
+    "theta": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "r": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "z_e": {
+     "max_abs": 2.220446049250313e-15,
+     "max_frac": 4.520572654951834e-05,
+     "max_rel": 1.4916711019395732e-12,
+     "violations": 0,
+     "at": 1395
+    },
+    "z_i": {
+     "max_abs": 5.773159728050814e-15,
+     "max_frac": 2.0277167979734756e-05,
+     "max_rel": 5.19191326929841e-13,
+     "violations": 0,
+     "at": 9001
+    },
+    "pi_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "pi_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "S_inst": {
+     "max_abs": 5.773159728050814e-15,
+     "max_frac": 0.0004393588084557324,
+     "max_rel": 1.0813079779940334e-11,
+     "violations": 0,
+     "at": 9001
+    },
+    "theta_eff": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "B_prop": {
+     "max_abs": 4.440892098500626e-16,
+     "max_frac": 6.364268005032791e-06,
+     "max_rel": 6.8793412317943754e-15,
+     "violations": 0,
+     "at": 1377
+    },
+    "B_mismatch": 0,
+    "violations": 0,
+    "ok": true
+   },
+   "samples": 19000,
+   "plot": "E9.png"
+  },
+  {
+   "id": "E10",
+   "name": "Long-duration operation",
+   "objective": "Numerical stability and timing",
+   "seed": 110,
+   "dt_mode": "nominal",
+   "param_changes": {},
+   "checks": [
+    {
+     "layer": "math",
+     "name": "seeded sequence reproduced",
+     "ok": true,
+     "value": "61000 echoed DAC code pairs vs the host's replay of seed 110",
+     "criterion": "every code identical (bench_gen.h == bench_gen.py)"
+    },
+    {
+     "layer": "math",
+     "name": "TC-04 implementation = reference (measured inputs)",
+     "ok": true,
+     "value": "0 violations, 0 ignition mismatches over 61000 samples \u00d7 14 variables; worst S_inst at 0.04% of tolerance (|\u0394| 2.7e-15)",
+     "criterion": "|a - ref| <= 1e-12 + 1e-09*|ref| (SSOT TC-18) everywhere, identical B"
+    },
+    {
+     "layer": "analog",
+     "name": "analogue effect on the model",
+     "ok": null,
+     "value": "max |S(measured) \u2212 S(commanded)| 0.0064; ignitions 39 vs 39",
+     "criterion": "informational: what the DAC\u2192ADC path changes, separate from the math layer"
+    },
+    {
+     "layer": "analog",
+     "name": "ADC residual after E0 calibration",
+     "ok": null,
+     "value": "RMS A2 1.56, A3 1.59 codes",
+     "criterion": "informational"
+    },
+    {
+     "layer": "timing",
+     "name": "link",
+     "ok": null,
+     "value": "0 unplanned losses, 0 overruns",
+     "criterion": "informational"
+    },
+    {
+     "layer": "math",
+     "name": "no error growth over the run",
+     "ok": true,
+     "value": "max |impl \u2212 ref| / SD: first 10% 2.7e-14, last 10% 1.7e-14",
+     "criterion": "last \u2264 10\u00d7 first"
+    },
+    {
+     "layer": "timing",
+     "name": "sample clock",
+     "ok": true,
+     "value": "|interval \u2212 10 ms|: p99 31 \u00b5s, max 51 \u00b5s; overruns 0",
+     "criterion": "p99 \u2264 500 \u00b5s, 0 overruns"
+    },
+    {
+     "layer": "timing",
+     "name": "link losses",
+     "ok": true,
+     "value": "0 of 61000 samples",
+     "criterion": "0"
+    },
+    {
+     "layer": "timing",
+     "name": "host compute per step (implementation)",
+     "ok": true,
+     "value": "median 5 \u00b5s, p99 129 \u00b5s, max 183 \u00b5s",
+     "criterion": "p99 < 20% of the 10 ms period"
+    },
+    {
+     "layer": "timing",
+     "name": "duration",
+     "ok": null,
+     "value": "10.2 min of MCU time, 0.0 min wall",
+     "criterion": "informational"
+    },
+    {
+     "layer": "math",
+     "name": "TC-13 finite and \u03b8 \u2265 \u03b8_floor throughout",
+     "ok": true,
+     "value": "True",
+     "criterion": "no NaN/Inf, \u03b8 \u2265 0"
+    }
+   ],
+   "metrics": {
+    "err_first": 2.7056265746898356e-14,
+    "err_last": 1.691016609181147e-14,
+    "interval_p99_us": 31.0,
+    "interval_max_us": 51.0,
+    "overruns": 0,
+    "lost": 0,
+    "step_us_p99": 128.56301986175822
+   },
+   "tc04": {
+    "S": {
+     "max_abs": 6.38378239159465e-16,
+     "max_frac": 0.0002730254452462215,
+     "max_rel": 3.481207175030262e-10,
+     "violations": 0,
+     "at": 47495
+    },
+    "theta": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "r": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "mu_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "s2_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "z_e": {
+     "max_abs": 3.552713678800501e-15,
+     "max_frac": 3.760842779323533e-05,
+     "max_rel": 4.270434437370704e-13,
+     "violations": 0,
+     "at": 48062
+    },
+    "z_i": {
+     "max_abs": 2.6645352591003757e-15,
+     "max_frac": 2.8932324243532872e-05,
+     "max_rel": 4.2703054708387993e-13,
+     "violations": 0,
+     "at": 41407
+    },
+    "pi_e": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "pi_i": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "S_inst": {
+     "max_abs": 2.6645352591003757e-15,
+     "max_frac": 0.00039656627739348307,
+     "max_rel": 2.7098827763915516e-11,
+     "violations": 0,
+     "at": 25203
+    },
+    "theta_eff": {
+     "max_abs": 0.0,
+     "max_frac": 0.0,
+     "max_rel": 0.0,
+     "violations": 0,
+     "at": 0
+    },
+    "B_prop": {
+     "max_abs": 7.771561172376096e-16,
+     "max_frac": 4.844819567693798e-06,
+     "max_rel": 5.406587781411335e-15,
+     "violations": 0,
+     "at": 25209
+    },
+    "B_mismatch": 0,
+    "violations": 0,
+    "ok": true
+   },
+   "samples": 61000,
+   "plot": "E10.png"
+  }
+ ]
+}

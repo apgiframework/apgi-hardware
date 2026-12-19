@@ -5,6 +5,7 @@ Hardware-in-the-loop apps, a verification bench and firmware for running the APG
 [![Board](https://img.shields.io/badge/Arduino-UNO%20Q-5b6b7f)](https://docs.arduino.cc/hardware/uno-q/)
 [![Core](https://img.shields.io/badge/FQBN-arduino%3Azephyr%3Aunoq-5b6b7f)](#reproducibility)
 [![Python](https://img.shields.io/badge/Python-3%20(Debian%2013)-5b6b7f)](tools/setup_board.sh)
+[![check](https://github.com/apgiframework/apgi-hardware/actions/workflows/check.yml/badge.svg)](https://github.com/apgiframework/apgi-hardware/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/code-MIT-2a5db0)](LICENSE)
 [![DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.21632263-2a5db0)](https://doi.org/10.5281/zenodo.21632263)
 
@@ -40,11 +41,12 @@ Every run is driven by a parameter manifest. A manifest is either adopted, pendi
 State as of 2026-12-19, for APGI v1.2.
 
 - **Model path is single.** Every app that reports APGI results calls `apgi_ref.core_step` through the adapter. The old stand-in model survives as `common/demo_standin.py`, labelled "not APGI v1.2", and only C5 still uses it.
-- **Board contact:** the A1 acquisition firmware has streamed frames on `/dev/ttyHS1` on a real UNO Q, and its host program has logged them. The rebuilt 2.0 sketches have so far been compiled against a stub only, not yet with the `arduino:zephyr` core and not yet run on the board.
-- **Simulator-tested:** A0 passes 72 checks in simulation and catches all three seeded SSOT-prohibited bugs. A1 passes 31 acceptance tests and catches 9 of 9 mutations; its SSOT golden-vector check is not run, because the vector file lives in apgi-lean. A3, A5, B2 and C3 pass their simulator runs.
-- **Transport:** every app uses the raw internal UART (`tools/link.sh take`). Bridge, the routine mode in the master plan, is not built yet.
+- **Board contact:** the v1 A1 acquisition firmware has streamed frames on `/dev/ttyHS1` on a real UNO Q (18 Dec 2026). The 2.0 sketches have not yet run on the board. CI builds every sketch with the pinned `arduino:zephyr` core on each pull request; `make stub-compile` is a quick g++ syntax check against a stub API and says nothing about the real build. The board runs still to do are listed in [docs/board-checklists.md](docs/board-checklists.md).
+- **Simulator-tested:** A0 passes 72 checks in simulation under the SSOT tolerance rule and catches all three seeded SSOT-prohibited bugs. A1 passes 31 acceptance tests, the SSOT golden vectors and 9 of 9 mutations. The golden vectors (apgi-lean, pinned commit) pass on `apgi_ref` and on A0's independent implementation, including both 120-step trajectories. A3, A5, B2 and C3 pass their simulator runs.
+- **What runs now:** [RUNNABILITY.md](RUNNABILITY.md) is generated from the manifests and a test registry: which tests run without a board, which need only the board, and which are blocked by an undefined or pending manifest, a missing instrument or missing approval.
+- **Transport:** every app uses the raw internal UART (`tools/link.sh take`, or `tools/run_raw.sh` which always gives it back). Bridge, the routine mode in the master plan, is not built yet.
 - **Out of scope:** human-participant data. The B2 response box ships with loopback and bounce tests only; `rt` mode with a person needs ethics approval, consent and screening first.
-- **One command to check the package (no board needed):** `make check` (package consistency, A0 generator, implementation-vs-reference and mutation tests, A1 acceptance and mutation tests, C3 self-test). `make bench-sim` runs the full A0 bench against its simulated MCU.
+- **One command to check the package (no board needed):** `make fetch-golden && make check`: package consistency, the single tolerance rule, sensor states, `link.sh` against fake system commands, the B2 analyser comparison, A0 generator, implementation-vs-reference and mutation tests, A1 acceptance and mutation tests, golden vectors, the runnability table and the C3 self-test. `make bench-sim` runs the full A0 bench against its simulated MCU. CI runs all of these on Python 3.11, 3.12 and 3.13.
 
 ## Quickstart
 
@@ -52,8 +54,10 @@ State as of 2026-12-19, for APGI v1.2.
 git clone https://github.com/apgiframework/apgi-hardware && cd apgi-hardware
 
 # Laptop, no board (Python 3 with numpy and scipy; the A0 generator test also needs g++)
+make fetch-golden                     # SSOT golden vectors from apgi-lean, pinned commit and sha256
 make check                            # every board-free test
 make bench-sim                        # A0 bench, 72 checks, simulated MCU
+make stub-compile                     # g++ syntax check of every sketch (CI does the real build)
 
 # Laptop, no board: run any host program against the line-protocol simulator
 python3 tools/sim_mcu.py hub          # prints a pseudo-terminal path; pass it with --port
@@ -66,12 +70,12 @@ On the board:
 scp -r apgi-hardware arduino@<hostname>.local:~/
 ssh arduino@<hostname>.local
 cd ~/apgi-hardware && sh tools/setup_board.sh    # once: pyserial, numpy, scipy, matplotlib
-sh tools/link.sh take                            # stop arduino-router, free /dev/ttyHS1, release the MCU start gate
-cd A1_split_brain_hil && python3 a1_host.py live --minutes 10
-sh ../tools/link.sh give                         # hand the UART back: App Lab works again
+sh tools/run_raw.sh python3 A1_split_brain_hil/a1_host.py live --minutes 10
+                                                 # take the UART, run, and always give it back
+python3 tools/run_record.py A1 A1_split_brain_hil/logs --since <stamp>   # archive the run under runs/
 ```
 
-`link.sh take` matters because stopping `arduino-router` resets the MCU and holds the "Linux ready" line low; with the default startup mode ("Wait for Linux") the sketch never starts until that line is raised again. `take` raises it (gpiochip1 line 70) after stopping the router, and `sh tools/link.sh status` shows who holds the UART and the state of that line. The line is set with `gpioset -t0`, which worked on the board on 18 Dec 2026, but the Debian man page does not promise the line keeps its state after gpioset exits; a held line (`gpioset -z`), lookup by line name and restoring the router's earlier state are still to do.
+`link.sh take` matters because stopping `arduino-router` resets the MCU and holds the "Linux ready" line low; with the default startup mode ("Wait for Linux") the sketch never starts until that line is raised again. `take` records the router's state, stops it, and holds that line high with a background `gpioset -z` (set `LINK_READY_NAME` to find the line by name rather than offset 70). `give` releases the line and restarts the router only if it was running before; `recover` restores everything after a crash or a lost state file; `status` shows the UART owner, the lines and any stale take. `LINK_GPIO_MODE=oneshot` keeps the `gpioset -t0` method that worked on the board on 18 Dec 2026. The held-line method is tested against fake system commands only; its repeat test across reboots and router restarts is in [docs/board-checklists.md](docs/board-checklists.md).
 
 ## Apps
 
@@ -83,7 +87,7 @@ sh ../tools/link.sh give                         # hand the UART back: App Lab w
 | `A5_precision_array/` | Precision array, fault-first | A1's `apgi_sensor_hub` 2.0 | `a5_host.py` | v2 |
 | `B2_response_box/` | Response box timing | `apgi_response_box` 2.0 | `b2_host.py` | v2 |
 | `C3_one_over_f/` | Spectral (1/f) control | `apgi_one_over_f` 2.0 | `c3_record.py`, `c3_analyze.py`, `c3_controls.py` | v2 |
-| `C5_thermal_homeostat/` | Thermal control | `apgi_homeostat` | `c5_host.py` | v1, not rebuilt (stand-in model) |
+| `C5_thermal_homeostat/` | Thermal control | `apgi_homeostat` | `c5_host.py` | v1, not rebuilt: stand-in model, excluded from APGI results |
 
 Each folder has its own README with its wiring card, run steps and exit conditions. All MCU I/O is 3.3 V; 5 V parts (HC-SR04 echo, LCD backpack pull-ups, relay, servo) stay disconnected until the app's README says how to translate them.
 
@@ -100,12 +104,18 @@ Each folder has its own README with its wiring card, run steps and exit conditio
 | `ENG-1-CLOSED`, `ENG-1-ABLATIONS`, `ENG-1-STRESS` | Refused: not defined until the recovery tests. |
 | `INPUT-S1`, `INPUT-HY1` | Input maps: channel sources, scale, dial role, gap limit. |
 
-Each file carries the sha256 of its merged parameters, so an edited or corrupted manifest is refused. After a deliberate change, run `python3 common/manifest.py --rehash`.
+Each file carries the sha256 of its merged parameters, so an edited or corrupted manifest is refused. After a deliberate change, run `python3 common/manifest.py --rehash`, then `make runnability` to update [RUNNABILITY.md](RUNNABILITY.md).
+
+Input maps may also set `constant_handling` (per channel or one value). `model`, the default, sends flat/rest readings (`valid_constant`) to the model as before. `gap` holds them back like a gap, so the model pauses and resumes in a new segment when the channel changes again. The model itself is never altered. A1 also takes `--constant-handling` on the command line and records the override in the header.
 
 ## Reproducibility
 
-- **Board:** Arduino UNO Q (Qualcomm Dragonwing QRB2210 running Debian 13, STM32U585 running Zephyr), sketches built for `arduino:zephyr:unoq` with Arduino IDE 2.
-- **Pinned reference:** `common/apgi_ref.py`, sha256 `3bf6e598875616db4ce71a09da97406522479b32b5eede53c41784450f842f91`. `tests/test_common.py` fails if any copy differs from the pin.
+- **Board:** Arduino UNO Q (Qualcomm Dragonwing QRB2210 running Debian 13, STM32U585 running Zephyr), sketches built for `arduino:zephyr:unoq` with Arduino IDE 2. CI builds them with the core version pinned in `.github/workflows/check.yml`.
+- **Build and board identity:** every HELLO reply ends in `core=...,zephyr=...,built=...` (CI builds embed the core version; IDE builds report `unknown`). Every log header adds `board_core`, `board_zephyr`, `firmware_built`, and the board serial and model read from the Linux device tree.
+- **Pinned reference:** `common/apgi_ref.py`, sha256 `3bf6e598875616db4ce71a09da97406522479b32b5eede53c41784450f842f91` (byte-identical to apgi-lean's `verification/python/apgi_ref.py`). `tests/test_common.py` fails if any copy differs from the pin.
+- **One tolerance rule:** every implementation-vs-reference comparison uses `common/ssot_tol.py`, the SSOT TC-18 rule |a − ref| ≤ 1e-12 + 1e-9·|ref|. `tests/test_tolerance_rule.py` fails if any other file defines its own.
+- **Golden vectors:** `common/golden_pin.json` pins the apgi-lean commit and sha256 of `golden_vectors.json`; `tools/fetch_golden.sh` downloads exactly that file and `common/golden.py` refuses any other.
+- **Board runs:** `tools/run_record.py` archives each run under `runs/` with the commit, board identity, core version and the sha256 of every file.
 - **Shared firmware:** `apgi_hub.h` and `apgi_time.h` are identical in every sketch folder that uses them; the consistency test checks this.
 - **Logs:** one timestamped CSV per run in each app's `logs/`, with manifest, parameter hash, seed, boot ID and firmware version in `# key=value` header lines. Floats are written with `repr`, so replays compare exactly.
 - **Random draws:** Philox, indexed by segment and tick, so a replay draws the same numbers whatever the frame timing.
@@ -118,8 +128,13 @@ Each file carries the sha256 of its merged parameters, so an edited or corrupted
 | `common/` | Pinned reference, adapter, frame parser, sensor-state table, manifests, DFA, log helpers, the labelled stand-in. |
 | `common/manifests/` | Parameter manifests and input maps, each with its parameter hash. |
 | `A0_` … `C5_` | One folder per app: sketch, host program, tests and a README with its wiring card. |
-| `tests/` | Package consistency checks that need no board. |
-| `tools/` | `setup_board.sh`, `link.sh` (UART ownership), `sim_mcu.py` (line-protocol simulator), `clean_project.py` (safe cleanup), `link_test/` (UART smoke-test sketch). |
+| `tests/` | Board-free checks: package consistency, tolerance rule, sensor states, `link.sh`, B2 analyser comparison. |
+| `docs/` | `board-checklists.md`: the board runs and repeat tests still to do. |
+| `runs/` | Archived board runs (`tools/run_record.py`). |
+| `reports/` | Archived simulator reports, for comparison with board runs. |
+| `RUNNABILITY.md` | Generated table of what runs now and what is blocked. |
+| `.github/workflows/` | CI: board-free checks on Python 3.11 to 3.13 and the sketch build with the pinned core. |
+| `tools/` | `setup_board.sh`, `link.sh` (UART ownership), `run_raw.sh` (crash-safe raw run), `sim_mcu.py` (line-protocol simulator), `fetch_golden.sh`, `compile_sketches.sh` (arduino-cli), `stub_compile.sh` and `stub_arduino/`, `runnability.py`, `run_record.py`, `clean_project.py` (safe cleanup), `link_test/` (UART smoke-test sketch). |
 
 ## Cleanup
 
@@ -131,7 +146,7 @@ Each file carries the sha256 of its merged parameters, so an edited or corrupted
 
 ## How this relates to the other APGI repositories
 
-- **[apgi-lean](https://github.com/apgiframework/apgi-lean):** the machine-readable registry, the Lean proofs and the verification routines for the SSOT. Its tolerance rule (TC-18) and golden vectors are the targets the bench here is moving to.
+- **[apgi-lean](https://github.com/apgiframework/apgi-lean):** the machine-readable registry, the Lean proofs and the verification routines for the SSOT. Its tolerance rule (TC-18) and golden vectors are used here, at a pinned commit.
 - **[apgi-implementation](https://github.com/apgiframework/apgi-implementation):** the reference implementation of the v1.2 core.
 - **[apgi-framework](https://github.com/apgiframework/apgi-framework):** the companion code for the four APGI papers.
 - **[apgi-validation](https://github.com/apgiframework/apgi-validation):** the application layer and its analysis code.
@@ -139,11 +154,11 @@ Each file carries the sha256 of its merged parameters, so an edited or corrupted
 
 ## Validation and limitations
 
-- A0 compares implementation and reference at an absolute and relative tolerance of 1e-9. The SSOT tolerance (1e-12 absolute plus 1e-9 relative, TC-18) is not yet applied, and the golden vectors have not been run against this package.
+- A0 now compares at the SSOT rule. Tightening it exposed a real drift in A0's streaming window sums on E4 (S up to 3.3× outside the bound near zero); re-summing every 64 steps instead of 512 fixed it, at a host p99 of about 130 µs per step. See the A0 README.
 - The two-channel core cannot run on one channel: when a sensor is flagged dead, stuck or missing, the model pauses within the gap limit and resumes in a new segment. A stuck channel cannot be told from a valid one until the declared run length (50 frames, 0.5 s).
-- Two input findings stay open. A constant DAC still produces ADC noise, so precision reaches its clamp and multiplies the drive; and a touch or a sensor unfreezing after rest gives z near 1e8, because the reference spread is zero.
+- Two input findings stay open by default. A constant DAC still produces ADC noise, so precision reaches its clamp and multiplies the drive; and a touch or a sensor unfreezing after rest gives z near 1e8, because the reference spread is zero. `constant_handling: gap` avoids both by pausing the model while a channel rests; with a two-channel core that pauses everything, so it is opt-in.
 - On 40-minute synthetic runs the C3 break search reports a break near 1.2 Hz (the ripple of one Ornstein–Uhlenbeck process per decade), while 400 s runs do not. Any break in real data should be quoted with the control rates at matching length.
-- B2's loopback shares one clock with the measurement, so it checks internal consistency only; an external logic analyser is needed for absolute timing.
+- B2's loopback shares one clock with the measurement, so it checks internal consistency only. `B2_response_box/b2_la_compare.py` compares a run with a logic-analyser capture; no analyser is owned yet.
 - No result here has been reviewed by an independent person.
 
 ## Citation

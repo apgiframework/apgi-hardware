@@ -22,6 +22,7 @@ import apgi_impl as I
 import apgi_ref as R
 import bench_gen as G
 from bench_core import X_SCALE, Check, Experiment, code_to_x
+import ssot_tol as T  # noqa: E402  (bench_core puts common/ on sys.path)
 
 M0 = R.M0
 P10 = 10000                                     # 10 ms sample period
@@ -278,7 +279,7 @@ def ev_e4(run):
         Check("math", "recovery time constant (measured run)", bool(taus) and abs(tau_fit / p["tau_theta"] - 1) <= 0.01,
               f"τ_fit {fmt(tau_fit, 5)} s from {len(taus)} ignition-free stretches", f"τ_θ = {p['tau_theta']} s ± 1%"),
         Check("behaviour", "threshold recovers under constant input (commanded codes)",
-              ign_cmd == 0 and abs(tc_end - predicted) <= 1e-9 + 1e-9 * predicted and frac_c <= 0.05,
+              ign_cmd == 0 and T.close(tc_end, predicted) and frac_c <= 0.05,
               f"{ign_cmd} ignitions; θ_end {tc_end:.5f} = θ₀ + {100 * frac_c:.2f}% of the excess (pure decay {predicted:.5f})",
               f"no ignitions, exact τ_θ decay, ≤ 5% excess left after {(k1 - k0) * 0.01:.0f} s"),
         Check("analog", "same phase on the measured ADC values", None,
@@ -375,7 +376,7 @@ def exactly_once(log, params, dt_arr, got):
         def which(f, obs):
             errs = [abs(f(n) - obs) for n in (0, 1, 2)]
             best = int(np.argmin(errs))
-            unique = sorted(errs)[1] > 1e-9 + 1e-9 * abs(obs)
+            unique = sorted(errs)[1] > T.bound(obs)          # candidates must differ by more than the SSOT bound
             return best if errs[best] <= 1e-12 + 1e-12 * abs(obs) and unique else -1
 
         nt, nr, ns = which(th_n, log["theta"][k]), which(r_n, log["r"][k]), which(S_n, log["S"][k])

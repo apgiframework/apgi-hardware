@@ -30,6 +30,8 @@ sys.path.insert(0, os.path.join(HERE, "..", "common"))
 
 import bench_core as BC  # noqa: E402
 import experiments as X  # noqa: E402
+import ssot_tol as T  # noqa: E402
+import manifest as MF  # noqa: E402
 
 VERSION = "A0 verification bench 1.0"
 
@@ -96,7 +98,7 @@ def plot(run, folder):
         worst = np.zeros(run.n)
         for key in BC.COMPARE:
             a_, b_ = run.impl[key], run.ref[key]
-            worst = np.fmax(worst, np.abs(a_ - b_) / (BC.ATOL + BC.RTOL * np.fmax(np.abs(a_), np.abs(b_))))
+            worst = np.fmax(worst, T.frac(a_, b_))
         ax[2].semilogy(t, np.maximum(worst, 1e-9), lw=0.5, color="#555")
         ax[2].axhline(1.0, color="#b23a48", lw=0.8, ls="--")
         ax[2].set_ylabel("TC-04 error / tolerance")
@@ -123,7 +125,7 @@ def common_checks(run):
         out.append(BC.Check("math", "TC-04 implementation = reference (measured inputs)", t["ok"],
                             f"{t['violations']} violations, {t['B_mismatch']} ignition mismatches over {int(g.sum())} samples × "
                             f"{len(BC.COMPARE)} variables; worst {worst[0]} at {100 * worst[1]['max_frac']:.2g}% of tolerance "
-                            f"(|Δ| {worst[1]['max_abs']:.1e})", f"|Δ| ≤ {BC.ATOL:g} + {BC.RTOL:g}·|x| everywhere, identical B"))
+                            f"(|Δ| {worst[1]['max_abs']:.1e})", f"{T.RULE} everywhere, identical B"))
         dS = np.abs(run.ref["S"] - run.cmd["S"])
         nb_m, nb_c = int(np.nansum(run.ref["B"])), int(np.nansum(run.cmd["B"]))
         out.append(BC.Check("analog", "analogue effect on the model", None,
@@ -225,8 +227,11 @@ def main():
                 firmware=hello, host=f"{platform.node()} {platform.machine()} Python {platform.python_version()} "
                 f"numpy {np.__version__}", apgi_ref_sha256=sha(os.path.join(HERE, "apgi_ref.py")),
                 apgi_impl_sha256=sha(os.path.join(HERE, "apgi_impl.py")),
-                tolerance=f"atol {BC.ATOL:g}, rtol {BC.RTOL:g}", input_map=f"x = (code − {BC.MID}) / {BC.X_SCALE:g}",
+                tolerance=T.RULE, input_map=f"x = (code − {BC.MID}) / {BC.X_SCALE:g}",
                 bench_params=json.dumps({k: v for k, v in X.BENCH.items() if v != X.R.CORE_DEFAULTS.get(k)}))
+    prov = MF.provenance("A0", hello)
+    meta.update({k: prov[k] for k in ("package_sha256", "board_core", "board_zephyr", "firmware_built",
+                                      "board_serial", "board_model", "os_image", "kernel")})
     results = []
     try:
         for exp in exps:

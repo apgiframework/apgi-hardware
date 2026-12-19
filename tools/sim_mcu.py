@@ -44,7 +44,7 @@ class Hub:
         self.send(f"H,fw={fw},build={'A3' if self.mode == 'viz' else 'A1'},boot={self.boot},"
                   f"period_ms={self.period_ms},profile={self.profile},enabled=0x{self.enabled:02x},"
                   f"streaming={int(self.streaming)},display={int(self.mode == 'viz')},outputs=D6:event_led,"
-                  f"cyc_per_us=160")
+                  f"cyc_per_us=160,core=simulated,zephyr=simulated,built=simulated")
 
     def cmd(self, c):
         if c == "HELLO":
@@ -135,7 +135,7 @@ class Response:
 
     def cmd(self, c):
         if c == "HELLO":
-            return self.send("H,fw=sim_response 2.0,cyc_per_us=160,keys=D4;D7;D11;D12,stim=D6,loop=D5,tie_us=500")
+            return self.send("H,fw=sim_response 2.0,cyc_per_us=160,keys=D4;D7;D11;D12,stim=D6,loop=D5,tie_us=500,core=simulated,zephyr=simulated,built=simulated")
         kind, _, rest = c.partition(" ")
         v = [int(x) for x in rest.split(",")] if rest else []
         now = time.time()
@@ -192,7 +192,7 @@ class OneF:
     def cmd(self, c):
         if c == "HELLO":
             return self.send(f"H,fw=sim_one_over_f 2.0,alpha={self.alpha:.3f},seed={self.seed},K=5,"
-                             f"tau_min=0.01,tau_max=100,running={int(self.running)}")
+                             f"tau_min=0.01,tau_max=100,running={int(self.running)},core=simulated,zephyr=simulated,built=simulated")
         if c == "START":
             self.configure()
             self.running, self.seq, self.next = True, 0, time.time()
@@ -232,7 +232,7 @@ class Homeostat:
     def cmd(self, c):
         self.last_cmd = time.time()
         if c == "HELLO":
-            self.send("H,sim_homeostat,period_ms=100,cyc_per_us=160.00")
+            self.send("H,sim_homeostat,period_ms=100,cyc_per_us=160.00,core=simulated,zephyr=simulated,built=simulated")
         elif c.startswith(("FAN:", "HEAT:")):
             k, v = c.split(":")
             if k == "FAN":

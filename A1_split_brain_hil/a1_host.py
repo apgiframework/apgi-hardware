@@ -77,7 +77,10 @@ class Pipeline:
                 self.noise[src] = SS.calibrate_noise(codes)
         run = self.cfg.get("frozen_run_samples", 50)
         sat = self.cfg.get("saturation_codes", [0, 4095])
-        self.chan = {c: SS.ChannelState(src, self._kind(src), self.noise.get(src), run, sat)
+        ch = self.cfg.get("constant_handling", "model")
+        self.constant_handling = {c: ch.get(f"x_{c}", "model") if isinstance(ch, dict) else ch for c in ("e", "i")}
+        self.chan = {c: SS.ChannelState(src, self._kind(src), self.noise.get(src), run, sat,
+                                        constant_handling=self.constant_handling[c])
                      for c, src in (("e", self.src_e), ("i", self.src_i))}
         self.adapter = AD.Adapter(self.params)
         self.grid = AD.ModelGrid(self.params["dt"], self.cfg.get("gap_limit_s", 0.25))
@@ -85,7 +88,8 @@ class Pipeline:
     def header(self):
         h = {"effective_params_sha256": MF.canonical_sha256(self.params),
              "noise_floor_codes_var": {k: round(v, 6) for k, v in self.noise.items()},
-             "calibration_frames": self.calib_frames, "dt": self.params["dt"]}
+             "calibration_frames": self.calib_frames, "dt": self.params["dt"],
+             "constant_handling": getattr(self, "constant_handling", self.cfg.get("constant_handling", "model"))}
         h.update(self.draws.header())
         return h
 
@@ -108,7 +112,7 @@ class Pipeline:
         for c, raw in (("e", raw_e), ("i", raw_i)):
             self._diagnose(c, raw)
         obs = dict(boot=frame["boot"], seq=frame["seq"], t_us=frame["t_us"],
-                   x_e=x_e, x_i=x_i, ok_e=st_e in SS.USABLE, ok_i=st_i in SS.USABLE)
+                   x_e=x_e, x_i=x_i, ok_e=self.chan["e"].usable, ok_i=self.chan["i"].usable)
         rows, notes = [], []
         for kind, info in self.grid.feed(obs):
             if kind == "split":
@@ -160,6 +164,8 @@ def load_config(a):
     inp = MF.load_inputs(a.inputs)
     if a.dial_role:
         inp.inputs = dict(inp.inputs, dial_role=a.dial_role)
+    if getattr(a, "constant_handling", None):
+        inp.inputs = dict(inp.inputs, constant_handling=a.constant_handling)
     return man, inp
 
 
@@ -169,6 +175,8 @@ def run_header(man, inp, pipe, extra):
     h.update(inp.header())
     if pipe.cfg.get("dial_role") != inp.meta["inputs"].get("dial_role"):
         h["dial_role_override"] = pipe.cfg.get("dial_role")
+    if pipe.cfg.get("constant_handling") != inp.meta["inputs"].get("constant_handling"):
+        h["constant_handling_override"] = pipe.cfg.get("constant_handling")
     h.update(pipe.header())
     h.update(extra)
     return h
@@ -367,7 +375,9 @@ def live(a):
         log.close({"grid": pipe.grid.stats, "events": n_ev, "unconfirmed_led_edges": len(pending)})
         print(f"Stopped. {log.n} rows, {n_ev} events.\n  rows:   {base}_rows.csv\n  raw:    {base}_raw.csv\n"
               f"  events: {base}_events.csv\nReplay check: python3 a1_host.py check {base}_raw.csv "
-              f"--rows {base}_rows.csv --manifest {man.id} --seed {a.seed}")
+              f"--rows {base}_rows.csv --manifest {man.id} --seed {a.seed} --inputs {a.inputs}"
+              + (f" --dial-role {a.dial_role}" if a.dial_role else "")
+              + (f" --constant-handling {a.constant_handling}" if a.constant_handling else ""))
 
 
 def main():
@@ -379,6 +389,8 @@ def main():
     ap.add_argument("--allow-pending", action="store_true", help="allow a pending manifest (ENG-1-UNIT)")
     ap.add_argument("--inputs", default="INPUT-S1")
     ap.add_argument("--dial-role", choices=["logged_only", "theta0_at_start"], default=None)
+    ap.add_argument("--constant-handling", choices=list(SS.CONSTANT_HANDLING), default=None,
+                    help="flat/rest readings (VALID_CONSTANT): 'model' (default) or 'gap' (pause, new segment)")
     ap.add_argument("--seed", type=int, default=12345)
     ap.add_argument("--calib-frames", type=int, default=500, help="noise-floor calibration frames (5 s at 100 Hz)")
     ap.add_argument("--period-ms", type=int, default=10)

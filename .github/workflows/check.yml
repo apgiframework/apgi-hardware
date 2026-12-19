@@ -1,0 +1,68 @@
+name: check
+
+# Board-free verification on every pull request and on main. Nothing here touches a UNO Q:
+# a green run says the package is consistent, the maths matches the pinned reference and
+# the SSOT golden vectors, and every sketch builds with the pinned arduino:zephyr core.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Pinned board core. Change it deliberately, in its own commit, and record the new value
+  # in CHANGELOG.md; the firmware reports it in every HELLO reply (core=...).
+  ARDUINO_ZEPHYR_VERSION: "1.0.0"
+  FQBN: arduino:zephyr:unoq
+
+jobs:
+  python:
+    name: python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]   # SSOT environments are 3.11 and 3.12; the board runs Debian 13's 3.13
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install packages
+        run: python -m pip install numpy scipy pyserial matplotlib
+      - name: Fetch the pinned SSOT golden vectors
+        run: sh tools/fetch_golden.sh
+      - name: make check (consistency, tolerance rule, A0 and A1 tests, golden vectors, C3 self-test)
+        run: make check
+      - name: Stub syntax check of every sketch
+        run: make stub-compile
+      - name: A0 bench against the simulated MCU (72 checks)
+        run: make bench-sim ARGS="--long-minutes 2 --out reports/ci"
+      - name: Runnability table is current
+        run: python tools/runnability.py --check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a0-sim-report-py${{ matrix.python }}
+          path: A0_verification_bench/reports/ci/
+          if-no-files-found: ignore
+
+  firmware:
+    name: firmware (arduino-cli, pinned core)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install the pinned core
+        run: |
+          arduino-cli core update-index
+          arduino-cli core search zephyr          # shows newer versions, so drift is visible in the log
+          arduino-cli core install "arduino:zephyr@${ARDUINO_ZEPHYR_VERSION}"
+          arduino-cli core list
+      - name: Compile every sketch for the UNO Q
+        run: sh tools/compile_sketches.sh "${ARDUINO_ZEPHYR_VERSION}"

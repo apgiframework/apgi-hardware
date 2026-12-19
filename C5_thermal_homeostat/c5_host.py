@@ -15,6 +15,10 @@ Controllers
                (iterative learning control: u_ff[k] += L * e[k + lead])
   apgi       : no PI; APGI ignitions on precision-weighted |e| trigger 3 s fan bursts,
                plus the learned feed-forward, so anticipation shapes when bursts happen
+
+EXCLUDED FROM APGI RESULTS. C5 has not been rebuilt: its "apgi" mode runs the labelled
+stand-in (common/demo_standin.py), not the SSOT v1.2 reference. Every log says so in its
+header (apgi_results=excluded ...), and no C5 number may be quoted as an APGI result.
 """
 import argparse
 import os
@@ -26,6 +30,7 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "common"))
 from demo_standin import APGIModel, APGIParams   # noqa: E402  (NOT APGI v1.2; C5 is not yet rebuilt)
 import apgi_link as L                          # noqa: E402
+import manifest as MF                          # noqa: E402
 from dfa import read_log                       # noqa: E402
 
 PERIOD_S, HEAT_ON_S = 180, 60
@@ -70,11 +75,15 @@ def main():
     out = a.out or L.timestamped(f"c5_{a.mode}")
     cols = ["mcu_ms", "t_s", "temp_c", "setpoint", "error", "fan_cmd", "heat_cmd", "fault", "u_ff", "S", "theta", "ign"]
     model = APGIModel(APGIParams(tau_S=2.0, tau_theta=30.0, t_refractory=BURST_S), seed=a.seed) if a.mode == "apgi" else None
-    meta = {"app": "C5", "mode": a.mode, "firmware": hello, "kp": KP, "ki": KI, "ilc_gain": ILC_GAIN,
-            "ilc_lead_s": ILC_LEAD_S, "period_s": period, "heat_on_s": heat_on, "beta": a.beta, "r0": a.r0}
+    meta = MF.provenance("C5", hello, {
+        "apgi_results": "excluded: C5 runs the demo_standin model, not APGI v1.2; do not quote as an APGI result",
+        "reference": "none (demo_standin.py)", "mode": a.mode, "kp": KP, "ki": KI, "ilc_gain": ILC_GAIN,
+        "ilc_lead_s": ILC_LEAD_S, "period_s": period, "heat_on_s": heat_on, "beta": a.beta, "r0": a.r0})
+    meta.pop("reference_sha256", None)                 # the pinned reference is not used here
     if model:
         meta.update(model.meta())
     log = L.CsvLog(out, cols, meta)
+    print("NOTE: C5 is excluded from APGI results (stand-in model, not APGI v1.2).")
 
     # --- 30 s ambient baseline with everything off ---
     print(f"Measuring ambient for {a.baseline_s:.0f} s (fan and heater off)...")

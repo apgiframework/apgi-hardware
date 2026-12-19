@@ -38,7 +38,7 @@ class SimLink:
     def __init__(self, analog=None, burst=250):
         self.a = analog or AnalogModel()
         self.burst = burst
-        self.out = ["H,apgi_bench 1.0 (simulated),dac_bits=12,adc_bits=12,settle_us=50,max_seg=16,cyc_per_us=160.00"]
+        self.out = ["H,apgi_bench 1.0 (simulated),dac_bits=12,adc_bits=12,settle_us=50,max_seg=16,cyc_per_us=160.00,core=simulated,zephyr=simulated,built=simulated"]
         self.seed, self.segs, self.play = 1, [], None
         self.t_us = 123456
 

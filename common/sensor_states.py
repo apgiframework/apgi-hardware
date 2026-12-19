@@ -19,6 +19,16 @@ to cope with a bad sensor (no variance floor, no z clipping).
 
 Digital channels (touch) are VALID_CHANGING / VALID_CONSTANT / MISSING only:
 a binary input at rest is legitimately bit-identical.
+
+Flat/rest handling (input map key "constant_handling", per channel or one value):
+    "model" (default)  VALID_CONSTANT reaches the model, as before. Known consequences
+                       (A0 E4, E8): ADC noise on a constant input drives precision to its
+                       clamp, and a channel that starts changing after rest gives z near 1e8.
+    "gap"              VALID_CONSTANT is held back like a gap, so the model pauses (within
+                       the gap limit) and resumes in a new segment when the channel changes
+                       again. The model is not altered: no floor, no clipping. With a
+                       two-channel core this pauses the whole model while EITHER channel
+                       rests, so it suits runs where rest is the exception.
 """
 from __future__ import annotations
 
@@ -32,12 +42,24 @@ MISSING = "missing"
 SATURATED = "saturated"
 RECONNECTED = "reconnected"
 USABLE = {VALID_CHANGING, VALID_CONSTANT, RECONNECTED}
+CONSTANT_HANDLING = ("model", "gap")
+
+
+def reaches_model(state, constant_handling="model"):
+    """Does a reading in this state go to the model under the declared flat/rest handling?"""
+    if constant_handling not in CONSTANT_HANDLING:
+        raise ValueError(f"constant_handling {constant_handling!r}: use one of {CONSTANT_HANDLING}")
+    if state == VALID_CONSTANT:
+        return constant_handling == "model"
+    return state in USABLE
 
 
 class ChannelState:
     def __init__(self, name, kind="analog", noise_var=None, frozen_run=50, sat_codes=(0, 4095),
-                 diag_timeout=200, recover_n=20, window=None, verify_holdoff=3000):
+                 diag_timeout=200, recover_n=20, window=None, verify_holdoff=3000, constant_handling="model"):
+        reaches_model(VALID_CHANGING, constant_handling)       # validates the value
         self.name, self.kind = name, kind
+        self.constant_handling = constant_handling
         self.noise_var = noise_var            # raw-code variance at rest, from calibration
         self.frozen_run = frozen_run
         self.sat = set(sat_codes)
@@ -125,7 +147,8 @@ class ChannelState:
 
     @property
     def usable(self):
-        return self.state in USABLE
+        """Whether the current reading reaches the model (honours constant_handling)."""
+        return reaches_model(self.state, self.constant_handling)
 
 
 def calibrate_noise(codes):

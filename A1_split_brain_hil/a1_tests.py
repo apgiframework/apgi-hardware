@@ -3,10 +3,11 @@
 plus the independent checks of rule 13. Run on the Mac before any live run:
 
     python3 a1_tests.py                         all tests (about 1 minute)
-    python3 a1_tests.py --golden PATH.json      also run the SSOT golden vectors
+    python3 a1_tests.py --golden PATH.json      SSOT golden vectors (default: golden/golden_vectors.json
+                                                if tools/fetch_golden.sh has fetched it)
     python3 a1_tests.py --mutations             also run the mutation suite (about 2 minutes)
 
-Float64 comparisons use the SSOT rule |x - ref| <= 1e-12 + 1e-9*|ref|; event bits must
+Float64 comparisons use the SSOT TC-18 rule in common/ssot_tol.py; event bits must
 match exactly with supplied draws.
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "common"))
 sys.path.insert(0, os.path.join(HERE, "..", "A0_verification_bench"))
 import apgi_adapter as AD  # noqa: E402
 import manifest as MF      # noqa: E402
+import ssot_tol as T       # noqa: E402
 
 RESULTS = []
 
@@ -199,7 +201,7 @@ def long_run_vs_independent(R, seconds=30, label="OP-V12, learning and feedback 
         n_ev += row["B"]
         for a, b in keys:
             ref, act = row[a], out[b]
-            err = abs(act - ref) / (1e-12 + 1e-9 * abs(ref))
+            err = float(T.frac(act, ref))
             if err > worst:
                 worst, worst_k = err, a
             fails += err > 1.0
@@ -213,12 +215,13 @@ def test_full_suite(R, golden):
     print("5. Full reference suite")
     print(f"     Python {platform.python_version()} (SSOT environments are 3.11 and 3.12; "
           "run there too before release)")
+    default = os.path.join(HERE, "..", "golden", "golden_vectors.json")
+    golden = golden or (default if os.path.exists(default) else None)
     if golden:
         run_golden(R, golden)
     else:
-        print("     [NOT RUN] SSOT golden vectors: pass --golden verification/python/golden_vectors.json "
-              "(57 vectors, 14 families; the file is not in this package)")
-        RESULTS.append(("golden vectors", None, "not run: file not supplied"))
+        print("     [NOT RUN] SSOT golden vectors: run sh tools/fetch_golden.sh (or pass --golden PATH)")
+        RESULTS.append(("golden vectors", None, "not run: golden/golden_vectors.json not fetched"))
     long_run_vs_independent(R, 30)
     p = MF.load("CFG-CORE").params
     import apgi_impl as I
@@ -234,32 +237,16 @@ def test_full_suite(R, golden):
 
 
 def run_golden(R, path):
-    """Generic runner: expects a list (or {'vectors': [...]}) of entries with family, input, expected,
-    tolerance. Families map to apgi_ref functions of the same name."""
-    with open(path) as f:
-        data = json.load(f)
-    vecs = data["vectors"] if isinstance(data, dict) and "vectors" in data else data
-    fam_fn = {"ignition_prob": R.ignition_prob, "cusp_V": R.cusp_V, "cusp_equilibria": R.cusp_equilibria,
-              "landauer": R.landauer, "euler_step": R.euler_step, "decay_step": R.decay_step,
-              "hazard_prob": R.hazard_prob, "leak_step": R.leak_step, "ne_clamp": R.ne_clamp,
-              "threshold_step": R.threshold_step, "psi": R.psi, "prec_eff": R.prec_eff,
-              "ema_update": R.ema_update}
-    n_ok = n_run = n_skip = 0
-    for v in vecs:
-        fam = v.get("family")
-        fn = fam_fn.get(fam)
-        inp = v.get("input")
-        if fn is None or inp is None:
-            n_skip += 1
-            continue
-        got = fn(**inp) if isinstance(inp, dict) else fn(*inp)
-        exp = v.get("expected")
-        flat_g = list(got) if isinstance(got, (list, tuple)) else [got]
-        flat_e = list(exp) if isinstance(exp, (list, tuple)) else [exp]
-        n_run += 1
-        n_ok += len(flat_g) == len(flat_e) and all(cl(float(g), float(e)) for g, e in zip(flat_g, flat_e))
-    check(f"golden vectors: {n_ok}/{n_run} pass", n_run > 0 and n_ok == n_run,
-          f"{n_skip} entries not applicable to this runner (e.g. trajectory family) - report separately")
+    """SSOT golden vectors (apgi-lean, pinned in common/golden_pin.json) via common/golden.py."""
+    import golden as GV
+    import apgi_impl as I
+    results, ok = GV.run(R, GV.load(path), I.ApgiCore)
+    for name, passed, detail in results:
+        if not passed:
+            print(f"       {name}: {detail}")
+    n_ok = sum(1 for _, p_, _ in results if p_)
+    check(f"golden vectors {GV.PIN['repo']}@{GV.PIN['commit'][:12]}: {n_ok}/{len(results)} groups pass "
+          "(13 families + 2 trajectories, reference and implementation)", ok)
 
 
 # ----------------------------------------------------------------------------- ENG-1-UNIT

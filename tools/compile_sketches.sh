@@ -18,7 +18,9 @@ for ino in "$ROOT"/*/*/*.ino; do
   if arduino-cli compile --fqbn "$FQBN" --warnings default --output-dir "$OUT/$name" \
        --build-property "build.extra_flags=$FLAGS" "$dir"; then
     echo "::endgroup::"
-    if grep -r -a -q "arduino:zephyr@$VER" "$OUT/$name"; then
+    if [ ! -f "$dir/apgi_time.h" ]; then
+      echo "[PASS] $FQBN: ${dir#$ROOT/} (no apgi_time.h: reports no build info, by design)"
+    elif grep -r -a -q "arduino:zephyr@$VER" "$OUT/$name"; then
       echo "[PASS] $FQBN: ${dir#$ROOT/} (reports core=arduino:zephyr@$VER)"
     else
       echo "::warning::${dir#$ROOT/} built, but core=arduino:zephyr@$VER is not in the binary (build.extra_flags ignored by this core?)"

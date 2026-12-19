@@ -68,6 +68,7 @@ check test: compile
 	$(PYTHON) tests/test_sensor_states.py
 	$(PYTHON) tests/test_link_sh.py
 	$(PYTHON) tests/test_b2_la_compare.py
+	$(PYTHON) tests/test_run_record.py
 	$(PYTHON) tests/test_clean_project.py
 	cd A0_verification_bench && $(PYTHON) tests/test_gen.py && $(PYTHON) tests/test_impl_vs_ref.py && $(PYTHON) tests/test_mutations.py
 	$(PYTHON) A1_split_brain_hil/a1_tests.py --mutations

@@ -90,7 +90,14 @@ case "${1:-}" in
       "$(date -Iseconds)" "${was_active:-unknown}" "$MODE" "$line" "$holder" "$PORT" | sudo tee "$STATE" >/dev/null
     sleep 2                                   # boot animation ends, setup() runs
     if sudo fuser -s "$PORT" 2>/dev/null; then
-      echo "WARNING: something still holds $PORT:"; sudo fuser -v "$PORT"
+      echo "ERROR: something still holds $PORT:"; sudo fuser -v "$PORT"
+      echo "Rolling back this take (line released, router restored)."
+      release_line
+      sudo systemctl unmask --runtime arduino-router arduino-router-serial.path >/dev/null
+      if [ "$was_active" = "active" ] || [ -z "$was_active" ]; then
+        sudo systemctl start arduino-router arduino-router-serial.path
+      fi
+      sudo rm -f "$STATE"
       exit 1
     fi
     sudo stty -F "$PORT" "$BAUD" raw -echo -crtscts

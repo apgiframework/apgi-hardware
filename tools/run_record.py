@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -26,6 +27,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECKLIST = {"A0": "A0 board run", "A1": "A1 board run", "B2": "B2 board run"}
 KEEP = (".csv", ".md", ".json", ".png", ".txt")
+STAMP = re.compile(r"(\d{8}_\d{4,6})")
 
 
 def sh(*cmd):
@@ -62,8 +64,9 @@ def main():
     files = []
     for dp, _, fs in os.walk(a.src):
         for fn in sorted(fs):
-            stamp = "".join(ch for ch in fn if ch.isdigit() or ch == "_").strip("_")
-            if fn.endswith(KEEP) and (not a.since or stamp >= a.since or a.app == "A0"):
+            m = STAMP.search(fn)                       # a1_live_20261220_101500_raw.csv -> 20261220_101500
+            stamp = m.group(1) if m else ""
+            if fn.endswith(KEEP) and (not a.since or (stamp and stamp >= a.since) or a.app == "A0"):
                 files.append(os.path.join(dp, fn))
     csvs = [f for f in files if f.endswith(".csv")]
     if not csvs and not any(f.endswith("report.json") for f in files):

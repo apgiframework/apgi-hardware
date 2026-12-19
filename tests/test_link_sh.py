@@ -11,6 +11,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FAKES = {
@@ -22,7 +23,7 @@ FAKES = {
                'case " $* " in *" -z "*) sleep 300 </dev/null >/dev/null 2>&1 & echo $! > "$FAKE_DIR/holder";; esac',
     "pgrep": 'cat "$FAKE_DIR/holder" 2>/dev/null',
     "pkill": 'echo "pkill $*" >> "$FAKE_LOG"',
-    "fuser": 'exit 1',
+    "fuser": '[ "${FAKE_FUSER_BUSY:-0}" = 1 ] && { echo "/dev/ttyHS1: 4242"; exit 0; }; exit 1',
     "stty": 'echo "stty $*" >> "$FAKE_LOG"',
     "gpioinfo": 'echo \'gpiochip1 - 80 lines:\'\n'
                 'echo \'        line  37:    "MCU_STATE"   output\'\n'
@@ -131,18 +132,32 @@ with tempfile.TemporaryDirectory() as d:
     check("run_raw.sh passes the program's exit code through", r.returncode == 7, r.returncode)
     check("run_raw.sh gives the link back after a failing program",
           not os.path.exists(env["LINK_STATE"]) and not holder_alive(d))
-    p = subprocess.Popen(["sh", os.path.join(ROOT, "tools", "run_raw.sh"), "sh", "-c", "sleep 30"], env=env,
+    child_cmd = [sys.executable, "-c", "import time; time.sleep(30)"]     # a real long-running host
+    p = subprocess.Popen(["sh", os.path.join(ROOT, "tools", "run_raw.sh"), *child_cmd], env=env,
                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    import time
     for _ in range(50):
         if os.path.exists(env["LINK_STATE"]):
             break
         time.sleep(0.1)
     time.sleep(0.3)
-    p.terminate()
+    t0 = time.time()
+    p.terminate()                               # TERM to the wrapper only, as in the board checklist
     p.wait(timeout=20)
+    check("TERM to run_raw.sh alone stops the host promptly (forwarded, not deferred)",
+          time.time() - t0 < 10 and p.returncode == 143, f"{time.time() - t0:.1f} s, rc {p.returncode}")
     check("run_raw.sh gives the link back when the run is terminated (TERM)",
           not os.path.exists(env["LINK_STATE"]) and not holder_alive(d), p.returncode)
+    left = subprocess.run(["pgrep", "-f", "import time; time.sleep(30)"], capture_output=True, text=True).stdout
+    check("the host process was reaped, not orphaned", not left.strip(), left)
+
+with tempfile.TemporaryDirectory() as d:
+    env = env_with_fakes(d, FAKE_FUSER_BUSY="1")
+    r = sh(env, "run_raw.sh", "true")
+    L = log(env)
+    check("a take that finds the UART busy fails and rolls itself back",
+          r.returncode != 0 and not os.path.exists(env["LINK_STATE"]) and not holder_alive(d)
+          and any(l.startswith("systemctl start arduino-router") for l in L)
+          and any(l.startswith("systemctl unmask") for l in L), r.stdout + r.stderr)
 
 with tempfile.TemporaryDirectory() as d:
     env = env_with_fakes(d)

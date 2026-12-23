@@ -88,6 +88,7 @@ python3 tools/run_record.py A1 A1_split_brain_hil/logs --since <stamp>   # archi
 | `B2_response_box/` | Response box timing | `apgi_response_box` 2.0 | `b2_host.py` | v2 |
 | `C3_one_over_f/` | Spectral (1/f) control | `apgi_one_over_f` 2.0 | `c3_record.py`, `c3_analyze.py`, `c3_controls.py` | v2 |
 | `C5_thermal_homeostat/` | Thermal control | `apgi_homeostat` | `c5_host.py` | v1, not rebuilt: stand-in model, excluded from APGI results |
+| `D1_gated_agent/` | Tone regulator for a support agent | none yet | `replay.py`, `d1_tests.py` | v0, laptop only: engineering rule, not APGI v1.2, excluded from APGI results |
 
 Each folder has its own README with its wiring card, run steps and exit conditions. All MCU I/O is 3.3 V; 5 V parts (HC-SR04 echo, LCD backpack pull-ups, relay, servo) stay disconnected until the app's README says how to translate them.
 
@@ -127,7 +128,7 @@ Input maps may also set `constant_handling` (per channel or one value). `model`,
 | --- | --- |
 | `common/` | Pinned reference, adapter, frame parser, sensor-state table, manifests, DFA, log helpers, the labelled stand-in. |
 | `common/manifests/` | Parameter manifests and input maps, each with its parameter hash. |
-| `A0_` … `C5_` | One folder per app: sketch, host program, tests and a README with its wiring card. |
+| `A0_` … `D1_` | One folder per app: sketch, host program, tests and a README with its wiring card. |
 | `tests/` | Board-free checks: package consistency, tolerance rule, sensor states, `link.sh`, B2 analyser comparison. |
 | `docs/` | `board-checklists.md`: the board runs and repeat tests still to do. |
 | `runs/` | Archived board runs (`tools/run_record.py`). |

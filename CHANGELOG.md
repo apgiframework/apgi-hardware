@@ -5,6 +5,11 @@ for the maintainer's approval.
 
 ## Unreleased
 
+### D1 gated support agent
+- `D1_gated_agent/`: turn-level policy regulator, its hashed policy file, a replay against the
+  original draft, and tests with 10 mutations, run by `make check`. An engineering rule inspired by
+  APGI, not APGI v1.2; no feature extractor, chat interface or board code yet.
+
 ### Verification
 - One tolerance rule: `common/ssot_tol.py` (SSOT TC-18, |a − ref| ≤ 1e-12 + 1e-9·|ref|) used by
   A0, A1 and the experiments; `tests/test_tolerance_rule.py` fails on any other definition.

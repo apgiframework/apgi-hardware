@@ -1,0 +1,24 @@
+{
+  "id": "POLICY-V0",
+  "version": "0",
+  "status": "engineering, not SSOT",
+  "notes": "Hand-set starting values for the D1 turn-level policy. Not APGI v1.2 parameters, not fitted, not validated. After a deliberate change run python3 D1_gated_agent/regulator.py --rehash.",
+  "params": {
+    "leak": 0.5,
+    "theta0": 0.7,
+    "w_budget": 1.0,
+    "alpha_u": 1.5,
+    "beta_u": 0.3,
+    "alpha_slow": 0.1,
+    "sd_floor": 0.12,
+    "distress_sd": 0.25,
+    "distress_min": 0.3,
+    "z_max": 4.0,
+    "cost": 0.4,
+    "recharge": 0.08,
+    "cooldown": 3,
+    "warmup": 4,
+    "retain": 0.3
+  },
+  "params_sha256": "9e42753d51a7947119f34d6e67f369fa645333015f0e9a696c0f3738dab68d03"
+}

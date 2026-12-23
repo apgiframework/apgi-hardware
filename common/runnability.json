@@ -38,7 +38,7 @@
     {"id": "C3", "app": "C3", "name": "1/f recording, break search and controls", "manifests": [], "board": true, "built": true},
     {"id": "C5", "app": "C5", "name": "Thermal control (stand-in model, excluded from APGI results)", "manifests": [], "board": true, "built": true, "needs": ["latched faults and timed heat before powering the heater"]},
     {"id": "D1-regulator", "app": "D1", "name": "Turn-level policy regulator: tests, mutations and replay (engineering rule, not APGI v1.2)", "manifests": [], "board": false, "built": true},
-    {"id": "D1-extractor", "app": "D1", "name": "Feature extractor on held-out labelled turns", "manifests": [], "board": false, "built": false},
+    {"id": "D1-extractor", "app": "D1", "name": "Text extractor on held-out public messages (extractor_eval.py public)", "manifests": [], "board": false, "built": true, "note": "fails both distress limits; unsolicited check-ins stay off"},
     {"id": "D1-agent", "app": "D1", "name": "Terminal agent on the board", "manifests": [], "board": true, "built": false},
     {"id": "D1-panel", "app": "D1", "name": "Three-button panel over Bridge", "manifests": [], "board": true, "built": false, "needs": ["Bridge transport"]},
     {"id": "D1-comparison", "app": "D1", "name": "Blind comparison rated by other people", "manifests": [], "board": false, "built": false, "needs": ["ethics approval, consent and screening"]}

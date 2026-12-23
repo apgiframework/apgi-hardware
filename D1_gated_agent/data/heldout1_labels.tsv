@@ -1,6 +1,7 @@
 # 200 GoEmotions test comments: 130 first-person ones carrying a negative emotion label, 70 others. Seed 2026.
 # 1 = the writer expresses their own current distress, frustration or hardship; 0 = anything else.
-# Labelled by Claude, one pass, before the extractor was run on them. Not yet checked by a person.
+# Labelled by Claude, one pass, before the extractor (rules-1) was run on them. Its misses then shaped rules-2,
+# so this sample is no longer unseen. Not yet checked by a person.
 een27c3 0
 ef7minl 0
 ed5q57u 0

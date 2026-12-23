@@ -12,6 +12,9 @@ import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import extractor as X  # noqa: E402
+import extractor_eval as EV  # noqa: E402
+import pipeline as PL  # noqa: E402
 import regulator as REAL  # noqa: E402
 import replay as RP  # noqa: E402
 
@@ -106,6 +109,38 @@ def manifest_tests():
             yield "an edited manifest is refused", True
 
 
+def text_tests():
+    yield "extractor: every regression case", EV.cases() == 0
+    base, _ = X.signals("why does this fail?")
+    pasted, _ = X.signals("why does this fail?\n```\nI give up, nothing works\n```\n> I am so frustrated\nRuntimeError: I hate this")
+    yield "extractor: pasted code, quotes and errors add no distress", pasted["distress"] == base["distress"] == 0
+    secret = "my dog Rex died, I give up, I want to kill myself"
+    _, why = X.signals(secret)
+    words = {w for w in secret.lower().replace(",", "").split() if len(w) > 3}
+    yield "extractor: evidence never contains the message", not words & set(
+        " ".join(str(v) for v in why.values()).replace("'", " ").replace("-", " ").split())
+    ok = True
+    for t in ("", " ", "\n", "??!!", "```", "\x00", "a" * 20000, "I " * 5000, "\u043c\u043d\u0435 \u043f\u043b\u043e\u0445\u043e", "\U0001f62d"):
+        s, _ = X.signals(t)
+        ok &= all(0.0 <= s[k] <= 1.0 for k in ("abruptness", "ambiguity", "distress"))
+    yield "extractor: odd input stays in range", ok
+    yield "extractor: non-English text is marked unsupported", X.signals("\u043c\u043d\u0435 \u043e\u0447\u0435\u043d\u044c \u043f\u043b\u043e\u0445\u043e")[1]["unsupported_language"]
+    e = X.Extractor()
+    steady = [e.latency(5.0) for _ in range(10)]
+    yield "latency: steady user 0, odd delay above 0, absence ignored", (
+        max(steady) == 0 and e.latency(200.0) > .5 and e.latency(7200.0) == e.latency(None) == 0)
+    msgs = ["can you check the ADC code?"] * 6 + ["nothing works, I'm so frustrated, I give up"] * 6
+    off, on = PL.Pipeline(), PL.Pipeline(check_ins=True)
+    a, b = [off.handle(m) for m in msgs], [on.handle(m) for m in msgs]
+    yield "pipeline: check-ins are withheld by default and logged", (
+        all(m == "NEUTRAL" for m, _ in a) and any(g["withheld"] for _, g in a))
+    yield "pipeline: --check-ins lets the same turns through", (
+        [g["withheld"] for _, g in a] == [int(m == "CHECK_IN") for m, _ in b])
+    yield "pipeline: first-turn request and safety phrases get through", (
+        PL.Pipeline().handle("I need someone to talk to")[0] == "SUPPORT"
+        and PL.Pipeline().handle("I need support, I want to die")[0] == "SAFETY")
+
+
 MUTATIONS = {
     "requests must pass the gate": ("elif t.request:", "elif t.request and gate:"),
     "gate checked before the request": ("elif t.request:", "elif t.request and not (gate and t.distress > .5):"),
@@ -135,7 +170,7 @@ def mutation_tests():
 
 
 def main():
-    groups = [tests(REAL), scenario_tests(), manifest_tests()]
+    groups = [tests(REAL), scenario_tests(), manifest_tests(), text_tests()]
     if "--mutations" in sys.argv:
         groups.append(mutation_tests())
     fails = total = 0

@@ -5,7 +5,7 @@
     sh tools/fetch_d1_data.sh && python3 D1_gated_agent/extractor_eval.py public [--report FILE]
 
 LIMITS below were fixed before the held-out messages were scored. Held-out labels:
-data/heldout_labels.tsv, ids only; the text comes from the fetched GoEmotions test file.
+data/heldout2_labels.tsv, ids only (sample 1 was used up shaping rules-2); the text comes from the fetched GoEmotions test file.
 """
 import argparse
 import csv
@@ -69,7 +69,7 @@ def goemotions(split):
 def public(report):
     go = goemotions("test")
     text = {i: t for i, t, _ in go}
-    with open(os.path.join(HERE, "data", "heldout_labels.tsv"), encoding="utf-8") as f:
+    with open(os.path.join(HERE, "data", "heldout2_labels.tsv"), encoding="utf-8") as f:
         held = [line.split() for line in f if not line.startswith("#")]
     own = [flags(text[i])[0] for i, lab in held if lab == "1"]
     other = [flags(text[i])[0] for i, lab in held if lab == "0"]

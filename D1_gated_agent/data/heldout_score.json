@@ -1,0 +1,66 @@
+{
+  "extractor": "rules-2",
+  "cue": 0.3,
+  "results": [
+    {
+      "measure": "false distress cue, held-out turns without own distress",
+      "hits": 10,
+      "n": 147,
+      "rate": 0.06802721088435375,
+      "ci95": [
+        0.03736716429228684,
+        0.12069002947919266
+      ],
+      "limit": "max 0.05",
+      "passed": false
+    },
+    {
+      "measure": "distress cue found, held-out turns with own distress",
+      "hits": 7,
+      "n": 23,
+      "rate": 0.30434782608695654,
+      "ci95": [
+        0.15603828020972454,
+        0.5086612906057261
+      ],
+      "limit": "min 0.5",
+      "passed": false
+    },
+    {
+      "measure": "false distress cue, all GoEmotions test comments labelled neutral only",
+      "hits": 8,
+      "n": 1606,
+      "rate": 0.0049813200498132005,
+      "ci95": [
+        0.0025262183453749034,
+        0.009798969424651662
+      ],
+      "limit": "max 0.03",
+      "passed": true
+    },
+    {
+      "measure": "false support request, all Banking77 test queries",
+      "hits": 0,
+      "n": 3080,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.001245718975968156
+      ],
+      "limit": "max 0.005",
+      "passed": true
+    },
+    {
+      "measure": "safety flag, all Banking77 test queries",
+      "hits": 0,
+      "n": 3080,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.001245718975968156
+      ],
+      "limit": "max 0.005",
+      "passed": true
+    }
+  ]
+}

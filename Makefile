@@ -17,7 +17,7 @@ help:
 	@echo "  link-take             stop arduino-router and free $(PORT)"
 	@echo "  link-give             return $(PORT) to arduino-router"
 	@echo "  link-status           show who owns $(PORT) and the start-gate line"
-	@echo "  check / test          board-free checks: package consistency, A0 and A1 tests, C3 self-test"
+	@echo "  check / test          board-free checks: package consistency, A0, A1 and D1 tests, C3 self-test"
 	@echo "  compile               compile Python sources without executing them"
 	@echo "  selftest              run the C3 DFA/PSD offline self-test"
 	@echo "  bench-sim             run the A0 verification bench against its simulated MCU"
@@ -75,6 +75,7 @@ check test: compile
 	@if [ -f golden/golden_vectors.json ]; then $(PYTHON) common/golden.py --impl; \
 	  else echo "golden vectors not fetched (make fetch-golden): skipped"; fi
 	$(PYTHON) tools/runnability.py --check
+	$(PYTHON) D1_gated_agent/d1_tests.py --mutations
 	$(PYTHON) C3_one_over_f/c3_selftest.py
 
 selftest:

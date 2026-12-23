@@ -1,0 +1,10 @@
+{
+  "goemotions_test.tsv": {
+    "url": "https://raw.githubusercontent.com/google-research/google-research/master/goemotions/data/test.tsv",
+    "sha256": "0587b2dd8b27b97352adbfc3fb083d46005c8946657fdc2b1ca8b1cc7f1f8be4"
+  },
+  "banking77_test.csv": {
+    "url": "https://raw.githubusercontent.com/PolyAI-LDN/task-specific-datasets/master/banking_data/test.csv",
+    "sha256": "d12d6e3bc4c3103966ae786dc435913c0c563dfa328f5a3646d0e62cfeeb474d"
+  }
+}

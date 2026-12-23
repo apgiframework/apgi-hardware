@@ -32,3 +32,7 @@ logs/
 
 # A0 report folders written by a0_bench.py (archive board runs with tools/run_record.py)
 /A0_verification_bench/reports/
+
+# D1: fetched public messages, and your own labelled messages (never commit private text)
+/D1_gated_agent/data/public/
+/D1_gated_agent/data/private/

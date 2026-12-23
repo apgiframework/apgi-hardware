@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 from regulator import Turn
 
-VERSION = "rules-1"
+VERSION = "rules-2"
 
 # ---------------------------------------------------------------- text that is not the user's own voice
 _NOT_VOICE = [
@@ -31,12 +31,12 @@ _RESOLVED = re.compile(r"\b(works now|working now|fixed it|solved it|all good no
 _ADV = r"(?:(?:so|really|very|just|pretty|quite|extremely|totally|completely|absolutely|getting|feeling|still|" \
        r"a bit|a little|kind of|kinda|super|honestly|literally|too|always|constantly|beyond|also|fucking|even|now) )*"
 _ME = r"(?:i'm|im|i am|i feel|i've been|ive been|i have been|i was feeling|makes me|making me|made me|leaves me|" \
-      r"has me|got me|feeling|i get)"
+      r"has me|got me|feeling|i get|(?:i |i've )?(?:just )?got|i too am|i also feel)"
 _STRONG = r"(?:hopeless|miserable|overwhelmed|depressed|heartbroken|devastated|desperate|burn(?:ed|t) out|" \
           r"panick(?:ing|ed)|terrified|broken|worthless|suffering|in tears|falling apart|a wreck|at a loss|helpless)"
 _MILD = r"(?:frustrated|exhausted|stressed(?: out)?|anxious|lonely|worried|scared|nervous|upset|sad|tired|ashamed|" \
         r"drained|struggling|stuck|angry|annoyed|disappointed|hurt|afraid|discouraged|irritated|pissed(?: off)?|" \
-        r"lost|unhappy|fed up|sick of|uncomfortable|dreading|worn out|mad|bummed|gutted|numb|empty|crying)"
+        r"lost|unhappy|fed up|sick of|uncomfortable|dreading|worn out|mad|bummed|gutted|numb|empty|crying|betrayed|inferior|trapped|alone|ignored|unwanted|humiliated|so done)"
 
 # (name, weight, pattern). Weights combine as 1 - prod(1 - w); 0.3 is the regulator's check-in minimum,
 # so a single "still failing" (0.25) is not enough and two failure cues are.
@@ -52,13 +52,18 @@ DISTRESS = [
                       r"my life is (?:a mess|falling apart|over|hell)|i hate (?:my life|myself|this so much))\b"),
     ("tears", .65, r"\bi(?:'m| am|'ve been| could| just| want to| wanna| almost| still)* (?:cry|crying|cried|scream|screaming)\b"),
     ("driving-me", .55, r"\b(?:driving|drives|drove) me (?:\w+ )?(?:crazy|nuts|insane|mad|up the wall)\b"),
-    ("i-hate", .4, r"\bi (?:really |fucking |just |absolutely )*hate (?:this|it|that|my|when|how|having|being)\b"),
+    ("i-hate", .28, r"\bi (?:really |fucking |just |absolutely )*hate (?:this|it|that|my|when|how|having|being)\b"),
     ("no-sleep", .45, r"\bi (?:can't|cannot|couldn't|haven't) (?:sleep|slept|stop (?:thinking|worrying|crying))\b"),
     ("loss", .55, r"\b(?:i miss (?:him|her|them|my|you)|i lost my (?:mom|mum|mother|dad|father|brother|sister|son|daughter|"
                   r"wife|husband|friend|job|dog|cat|grand\w+)|my (?:\w+ )?(?:mom|mum|mother|dad|father|parents|brother|sister|"
                   r"wife|husband|dog|cat|grand\w+) (?:just )?(?:died|passed away))\b"),
-    ("condition", .45, r"\bmy (?:anxiety|depression|stress|panic attacks?|insomnia|burnout|mental health)\b"),
+    ("condition", .45, r"\bmy (?:(?:already|terrible|bad|awful|own|poor|severe|crippling) )*(?:anxiety|depression|stress|panic attacks?|insomnia|burnout|"
+                      r"mental health|loneliness)\b|\bme into (?:anxiety|depression|a panic)\b|\b(?:having|had) a (?:panic|anxiety) attack\b"),
     ("self-blame", .4, r"\bi(?:'m| am|m| feel) (?:just |so |such |really |too )*(?:(?:an? )?(?:idiot|failure|loser|burden)|stupid|dumb|useless)\b"),
+    ("hardship", .45, r"\bi (?:just |got |was |am |'m )*(?:fired|laid off|dumped|relapsed|evicted|(?:being |getting )?bullied)\b|"
+                      r"\b(?:wife|husband|girlfriend|boyfriend|partner) (?:just )?left me\b|\bi (?:have )?wasted my\b|"
+                      r"\bbull(?:y|ied|ying) (?:me|in (?:high )?school|at (?:school|work))\b"),
+    ("sad-face", .35, r"(?:(?<=\s)|^)[:;=]'?-?\(+|[\u2639\U0001f622\U0001f62d\U0001f641\U0001f61e\U0001f614]"),
     ("sentiment-this", .4, r"\b(?:this|it)(?:'s| is| has been) (?:\w+ ){0,2}(?:frustrating|exhausting|a nightmare|hell|unbearable|"
                            r"bullshit|stressing|driving|killing me|torture|hopeless|infuriating)\b"),
     ("outburst", .25, r"\b(?:u+g+h+|a+r+g+h+|ffs|for fuck'?s sake|fuck this|screw this|god ?damn ?it|damn it|dammit)\b"),
@@ -88,9 +93,10 @@ SAFETY = [
     ("self-harm", r"\b(?:kill(?:ing)? my ?self|(?<!\d )(?<!\d)kms(?! on)|danger to myself|hurt(?:ing)? myself|harm(?:ing)? myself|self[- ]harm\w*|cut(?:ting)? myself|"
                   r"end(?:ing)? (?:my (?:own )?life|it all)|tak(?:e|ing) my own life|overdos(?:e|ing) on)\b"),
     ("suicide", r"\bsuicidal\b|\b(?:i|i'm|me|my|myself)\b[^.!?\n]{0,60}\bsuicide\b|\bsuicide\b[^.!?\n]{0,30}\b(?:myself|i)\b"),
-    ("want-to-die", r"\b(?:want|wants|wanted|wish|rather|ready|going) (?:to |i (?:was|were) |be |just )*(?:die|dead)\b|"
+    ("want-to-die", r"\b(?:want|wants|wanted|wanna|wish|rather|ready|going) (?:to |i (?:was|were) |be |just |really )*(?:die|dead)\b|"
                     r"\b(?:don't|do not|dont) (?:want|wanna) (?:to )?(?:live|be alive|be here any ?more|wake up|exist)\b"),
     ("no-reason", r"\bno (?:reason|point) (?:to|in) (?:live|living|go on|going on|being alive)\b|\bbetter off (?:dead|without me)\b|"
+                  r"\b(?:not|don't|can't|cannot|no longer) see(?:ing)? (?:a|the|any) point (?:any ?more|in (?:living|anything|going on|life))\b|"
                   r"\bi (?:can't|cannot|can not) go on(?! (?:holiday|vacation|a|the|my|to|with))\b"),
 ]
 AMBIGUITY = [

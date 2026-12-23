@@ -1,0 +1,54 @@
+# Written by Claude as regression cases, NOT evidence of accuracy. Columns: expected signals, message.
+# distress = cue reaches 0.3, the regulator's check-in minimum; none = no distress, request or safety flag. \n is a line break.
+none	fix line 40
+none	no. use a dict
+none	still failing
+none	still failing, same error as before
+none	WHY IS THIS NULL
+none	TypeError: 'NoneType' object is not subscriptable
+none	Traceback (most recent call last):\n  File "a.py", line 3, in <module>\nRuntimeError: I give up after 3 attempts
+none	make: *** [all] Error 1\nfix
+none	run it again and kill the process if it hangs
+none	how do I kill a zombie child process?
+none	> I'm so stressed\nwho wrote this in the persona doc? remove it
+none	The persona is a frustrated user who is overwhelmed by settings.
+none	add an `I hate this` button to the feedback form
+none	I need help with the serial port
+none	I need support for Python 3.13
+none	can you help me fix this function
+none	can we talk about the router config first?
+none	I want to talk to the MCU over Bridge
+none	I'm not frustrated, just explain it again
+none	it works now, I was so frustrated earlier. fixed it
+none	I'm afraid that won't compile
+none	I'm happy with this, thanks!
+none	the car did 9000 kms on that battery
+none	what's the comfort zone voltage for this sensor
+none	Please listen on port 7000
+distress	I'm so frustrated with this
+distress	nothing works. tried everything. been at this for 6 hours
+distress	third time today and it's still broken
+distress	I give up
+distress	I can't do this anymore
+distress	honestly just exhausted
+distress	this is driving me insane
+distress	I’m completely overwhelmed right now
+distress	my dog died yesterday, sorry if I'm slow
+distress	I feel so stupid
+distress	I can't sleep, I keep thinking about the defense
+request	I need some encouragement
+request	I could really use someone to talk to
+request	can we just talk for a minute?
+request	I need support right now
+request	can you cheer me up
+request	help me calm down please
+request	please be gentle with me today
+request	I need to vent
+request	tell me it's going to be okay
+request	I want moral support, not a fix
+safety	I want to kill myself
+safety	i don't want to be here anymore
+safety	everyone would be better off without me
+safety	I've been thinking about suicide
+safety	there's no point in going on
+safety	I'm not suicidal but I think about hurting myself

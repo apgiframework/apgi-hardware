@@ -70,11 +70,21 @@ def log(env):
 
 def holder_alive(d):
     try:
-        pid = int(open(os.path.join(d, "holder")).read())
-        os.kill(pid, 0)
-        with open(f"/proc/{pid}/stat") as f:
-            return f.read().split(") ", 1)[1][0] != "Z"     # a zombie is not holding the line
-    except (OSError, ValueError):
+        with open(os.path.join(d, "holder")) as f:
+            pid = int(f.read().strip())
+
+        result = subprocess.run(
+            ["/bin/ps", "-p", str(pid), "-o", "stat="],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        state = result.stdout.strip()
+
+        # A missing process or a zombie is not holding the line.
+        return result.returncode == 0 and bool(state) and not state.startswith("Z")
+
+    except (OSError, ValueError, subprocess.TimeoutExpired):
         return False
 
 

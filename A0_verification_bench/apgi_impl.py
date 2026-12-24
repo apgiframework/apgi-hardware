@@ -5,7 +5,7 @@ real-time host loop, independently of apgi_ref.py:
 
   * object state instead of dict copies, no per-step list copies;
   * O(1) sliding reference windows (deques with pivot-shifted running sums,
-    re-summed exactly every RESUM steps or when cancellation is detected);
+    re-summed every RESUM steps or when cancellation is detected);
   * a per-step dt argument, so measured MCU intervals can drive it.
 
 It implements the same equations and the same 15-step order as SSOT §10 and
@@ -17,9 +17,10 @@ from __future__ import annotations
 
 import math
 from collections import deque
+import numpy as np
 
 M0 = math.sqrt(2.0 / math.pi)
-RESUM = 64           # exact re-summation period of the window sums (steps); 512 drifted past the SSOT TC-18 bound on E4
+RESUM = 64           # re-summation period (steps); 512 drifted past the SSOT TC-18 bound on E4
 
 DEFAULTS = dict(
     dt=0.01, tau_S=0.3, theta0=0.35, tau_theta=20.0, theta_floor=0.0,
@@ -49,9 +50,10 @@ class _Window:
         n = len(self.w)
         if n:
             self.pivot = math.fsum(self.w) / n
-            d = [v - self.pivot for v in self.w]
-            self.s1 = math.fsum(d)
-            self.s2 = math.fsum(v * v for v in d)
+            # NumPy reductions change summation order; TC-18 and board timing must be checked.
+            d = np.asarray(self.w, dtype=np.float64) - self.pivot
+            self.s1 = float(np.sum(d))
+            self.s2 = float(np.dot(d, d))
         else:
             self.pivot = self.s1 = self.s2 = 0.0
         self.since = 0

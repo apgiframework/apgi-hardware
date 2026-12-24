@@ -5,6 +5,17 @@ for the maintainer's approval.
 
 ## Unreleased
 
+### A0 board timing and experimental optimization
+- The first physical A0 run passed 71 checks and failed the host timing check: E10 p99 was
+  4,331 µs against a 2,000 µs limit. A repeat measured 4,179 µs. The MCU sample clock and
+  serial loss checks passed. A paced offline replay associated slow steps with window
+  re-summation; it did not prove the cause of the difference in host timing.
+- An experimental NumPy reduction retains the 64-step re-summation schedule but changes the
+  summation order. It passed the pinned golden vectors, a 20,000-step comparison and simulated
+  E4 on the Mac. Full CI, mutation checks and physical E10 timing are still required. Do not
+  describe the original board run as passing or assume the optimization meets the timing limit.
+- The link test checks process state with `ps`, allowing the holder check to run on macOS and Linux.
+
 ### D1 gated support agent
 - `D1_gated_agent/`: turn-level policy regulator, its hashed policy file, a replay against the
   original draft, and tests with 10 mutations, run by `make check`. An engineering rule inspired by

@@ -5,7 +5,7 @@ of one reply before any language model writes. Constants come from POLICY-V0.jso
 starting values, not fitted and not validated.
 
 Order of decisions (first match wins):
-  1. safety flag              SAFETY    fixed, human-written reply; no gate, no budget
+  1. safety flag              SAFETY    fixed reply; no gate, no budget
   2. explicit request         SUPPORT   always honoured, costs no budget
   3. gate open + distress cue CHECK_IN  one short unsolicited acknowledgement; costs budget
   4. otherwise                NEUTRAL

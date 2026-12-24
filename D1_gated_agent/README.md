@@ -1,7 +1,8 @@
-# D1 · Gated support agent: text extractor and turn-level regulator
+# D1 · Gated support agent
 
 Decides the tone of one chat reply before any language model writes: a fixed safety reply,
-support, one short check-in, or neutral. No board is needed yet.
+support, one short check-in, or neutral. `agent.py` is the chat program; it runs on the UNO Q or a
+laptop.
 
 > This is an engineering rule inspired by APGI. It is **not APGI v1.2**: it does not call
 > `apgi_ref.core_step`, it works per conversation turn rather than on the core's 0.3 s scale, and
@@ -10,7 +11,7 @@ support, one short check-in, or neutral. No board is needed yet.
 
 ## Rule (first match wins)
 
-1. Safety flag → `SAFETY`: a fixed, human-written reply. No gate, no budget.
+1. Safety flag → `SAFETY`: a fixed reply that no model writes. No gate, no budget.
 2. Explicit request → `SUPPORT`: always honoured, costs no budget.
 3. Gate open and distress cue ≥ 0.3 → `CHECK_IN`: one unsolicited acknowledgement, costs budget.
 4. Otherwise → `NEUTRAL`.
@@ -22,10 +23,41 @@ every turn, whatever the user does.
 ## Run
 
 ```sh
+python3 D1_gated_agent/agent.py                  # chat; needs a model server for ordinary answers
+python3 D1_gated_agent/d1_agent_tests.py         # chat program against a fake model; part of make check
 python3 D1_gated_agent/pipeline.py               # type messages, see the decision; stores nothing
 python3 D1_gated_agent/d1_tests.py --mutations   # tests and 10 deliberate faults; part of make check
 python3 D1_gated_agent/replay.py                 # draft against D1 on synthetic conversations
 ```
+
+## Terminal agent
+
+| Decision | What you see | What the model gets |
+| --- | --- | --- |
+| `SAFETY` | fixed text from `replies.py` | nothing |
+| `SUPPORT` | fixed text, then an answer if you also asked something | only the question |
+| `CHECK_IN` (off by default) | fixed text, then the answer | the message |
+| `NEUTRAL` | the answer | the message |
+
+The model also gets up to three earlier exchanges, held in memory only. Without a model, support and
+safety replies still work. `/support` asks for support in any language, `/wrong` marks the last
+decision as wrong, `/quit` ends.
+
+**On the board:** in App Lab, run an app that uses the LLM Brick. App Lab's llama.cpp server
+[listens on port 9999](https://raspberry.tips/en/arduino/arduino-uno-q-local-ai-chatbot), which is
+the default here. Then, in a second terminal on the board, run `agent.py`. A published test of
+Qwen 3.5 0.8B on a 4 GB UNO Q [measured about 4.4 tokens/s](https://mischianti.org/arduino-uno-q-a-local-ai-agent-that-drives-the-hardware/),
+so answers are capped at 120 tokens. **On a laptop:** start `llama-server -m MODEL.gguf --port 9999`.
+A server on another computer is refused unless you pass `--allow-remote`.
+
+**Log:** `data/private/logs/`, ignored by git and readable only by you. It holds signals, rule names,
+decisions, timings and free memory, never what you or the model wrote. It still shows *when* a
+distress or safety rule matched, so treat it as private. `--no-log` turns it off.
+`agent.py --replay LOG` re-decides every turn from the logged signals and exits 1 on any difference.
+It cannot re-run the text rules, because the text is not kept.
+
+The reply delay runs from the end of the displayed answer to the first key press. Keys pressed while
+an answer is still appearing give no delay signal.
 
 ## Replay, 500 seeds
 
@@ -86,10 +118,16 @@ committed; only comment ids and labels are stored here.
   about 0.5 never triggers a check-in, and high ambiguity raises that level (a steady 0.6 at
   ambiguity 1.0 gets none). An explicit request still works.
 - English only. Other scripts are marked `unsupported_language` and give no distress, request or safety signal.
+- **Not yet run on the board or with a real model.** The tests use a fake server.
+- **The fixed texts need review.** Claude drafted them. A clinician or crisis-line professional should
+  check the safety reply before anyone other than the developer uses the agent.
+- A safety message that the rules miss goes to the model like any other. The prompt tells the model not
+  to give crisis advice, but nothing checks what it writes.
+- After a support reply, a follow-up with no request in it is `NEUTRAL`, so its answer can feel cold.
 - Constants are hand-set. After a deliberate change run `python3 D1_gated_agent/regulator.py --rehash`.
 
 ## Next steps
 
-A terminal agent on the board with check-ins off, then a three-button panel over Bridge. Check-ins
-wait for a better distress cue. Ratings by other people need ethics approval first.
+First board run: memory, speed and `--replay` on its log. Then a three-button panel over Bridge.
+Check-ins wait for a better distress cue. Ratings by other people need ethics approval first.
 [Evaluation and build plan](https://claude.ai/artifact/QeoRztuDPrN3uxqo5xhgz9).

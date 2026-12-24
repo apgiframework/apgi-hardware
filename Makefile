@@ -76,6 +76,7 @@ check test: compile
 	  else echo "golden vectors not fetched (make fetch-golden): skipped"; fi
 	$(PYTHON) tools/runnability.py --check
 	$(PYTHON) D1_gated_agent/d1_tests.py --mutations
+	$(PYTHON) D1_gated_agent/d1_agent_tests.py
 	$(PYTHON) C3_one_over_f/c3_selftest.py
 
 selftest:

@@ -30,7 +30,8 @@ class Pipeline:
         withheld = mode == "CHECK_IN" and not self.check_ins
         if withheld:
             mode = "NEUTRAL"
-        log.update(mode=mode, withheld=int(withheld), extractor=X.VERSION, signals=vars(turn).copy(), why=why)
+        log.update(mode=mode, withheld=int(withheld), extractor=X.VERSION, signals=vars(turn).copy(), why=why,
+                   latency_s=latency_s)
         return mode, log
 
 

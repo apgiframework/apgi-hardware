@@ -19,10 +19,13 @@ for the maintainer's approval.
 ### D1 gated support agent
 - `D1_gated_agent/`: turn-level policy regulator, its hashed policy file, a replay against the
   original draft, and tests with 10 mutations, run by `make check`. An engineering rule inspired by
-  APGI, not APGI v1.2; no chat interface or board code yet.
+  APGI, not APGI v1.2.
 - Text extractor (`extractor.py`, English rules), `pipeline.py`, a labelling tool and a scorer on
   public messages (`tools/fetch_d1_data.sh`). The distress cue failed both held-out limits (6.8%
   false, 30% found), so unsolicited check-ins are off by default.
+- Terminal agent (`agent.py`): fixed text for safety, support and check-ins; a local
+  OpenAI-compatible model answers only the question. The log holds no message text and
+  `--replay` reproduces its decisions. Tested against a fake model server, not yet on the board.
 
 ### Verification
 - One tolerance rule: `common/ssot_tol.py` (SSOT TC-18, |a − ref| ≤ 1e-12 + 1e-9·|ref|) used by

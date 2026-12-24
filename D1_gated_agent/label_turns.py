@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Label your own chat messages, then score the extractor on them. Everything stays on this machine.
 
-    python3 D1_gated_agent/label_turns.py messages.txt     # one message per line; resumes where you stopped
+    python3 D1_gated_agent/label_turns.py messages.txt     # from pick_messages.py, or one message per line; resumes
     python3 D1_gated_agent/label_turns.py --score
 
 Writes D1_gated_agent/data/private/labels.tsv, which git ignores. The extractor's answer is not
@@ -27,6 +27,7 @@ def load():
 
 def label(path):
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    os.umask(0o077)                                        # the labels are readable only by you
     done = {t for _, t in load()}
     with open(path, encoding="utf-8") as f:
         todo = [m for m in (" ".join(line.split()) for line in f) if m and m not in done]

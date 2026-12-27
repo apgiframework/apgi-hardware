@@ -23,6 +23,7 @@ for the maintainer's approval.
 - Text extractor (`extractor.py`, English rules), `pipeline.py`, a labelling tool and a scorer on
   public messages (`tools/fetch_d1_data.sh`). The distress cue failed both held-out limits (6.8%
   false, 30% found), so unsolicited check-ins are off by default.
+- `pick_messages.py` picks messages to label from a Claude or ChatGPT export.
 - Terminal agent (`agent.py`): fixed text for safety, support and check-ins; a local
   OpenAI-compatible model answers only the question. The log holds no message text and
   `--replay` reproduces its decisions. Tested against a fake model server, not yet on the board.

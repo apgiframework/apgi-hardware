@@ -103,8 +103,19 @@ What these numbers do not show:
 
 ```sh
 sh tools/fetch_d1_data.sh && python3 D1_gated_agent/extractor_eval.py public   # exits 1 while a limit fails
-python3 D1_gated_agent/label_turns.py messages.txt                             # label your own; stays local
 ```
+
+To test on your own messages, export your chats from Claude or ChatGPT and run:
+
+```sh
+python3 D1_gated_agent/pick_messages.py ~/Downloads/EXPORT.zip
+python3 D1_gated_agent/label_turns.py D1_gated_agent/data/private/messages.txt
+python3 D1_gated_agent/label_turns.py --score
+```
+
+Both files stay in `data/private/`, which git ignores. Label what you felt when you wrote the message, not
+what it looks like. Half of the picked messages are first-person ones, so the false-alarm rate is for that mix,
+not for all your messages.
 
 Data: [GoEmotions](https://github.com/google-research/google-research/tree/master/goemotions) and
 [Banking77](https://github.com/PolyAI-LDN/task-specific-datasets), both CC BY 4.0, fetched and never

@@ -9,11 +9,13 @@ import os
 import sys
 import tempfile
 import types
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import extractor as X  # noqa: E402
 import extractor_eval as EV  # noqa: E402
+import pick_messages as PM  # noqa: E402
 import pipeline as PL  # noqa: E402
 import regulator as REAL  # noqa: E402
 import replay as RP  # noqa: E402
@@ -141,6 +143,31 @@ def text_tests():
         and PL.Pipeline().handle("I need support, I want to die")[0] == "SAFETY")
 
 
+def picker_tests():
+    claude = [{"name": "a", "chat_messages": [
+        {"sender": "human", "text": "I am stuck on this\n```\nI hate code\n```", "content": []},
+        {"sender": "assistant", "text": "assistant words here"},
+        {"sender": "human", "text": "", "content": [{"type": "text", "text": "please fix line 40"}, {"type": "image"}]},
+        {"sender": "human", "text": "\u043c\u043d\u0435 \u043e\u0447\u0435\u043d\u044c \u043f\u043b\u043e\u0445\u043e"},
+        {"sender": "human", "text": "word " * 61}]}]
+    gpt = [{"mapping": {"r": {"message": None}, "x": {"message": {
+        "author": {"role": "user"}, "content": {"parts": ["my build fails", {"image": 1}]}}}, "y": {"message": {
+            "author": {"role": "assistant"}, "content": {"parts": ["not mine"]}}}}}]
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "export.zip")
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("x/conversations.json", json.dumps(claude))
+            z.writestr("conversations-001.json", json.dumps(gpt))
+            z.writestr("users.json", '[{"email": "a@b.c"}, 3]')
+        got = sorted(u for d in PM.documents(path) for u in map(PM.usable, PM.own_messages(d)) if u)
+    yield "picker: only the user's short English messages, without code", got == [
+        "I am stuck on this", "my build fails", "please fix line 40"]
+    pool = [f"run test {i}" for i in range(500)] + [f"I ran test {i}" for i in range(500)]
+    a = PM.pick(pool + pool, 200)
+    yield "picker: 200 different messages, half first-person at least, repeatable", (
+        len(set(a)) == 200 and sum("I " in m for m in a) >= 100 and a == PM.pick(pool, 200))
+
+
 MUTATIONS = {
     "requests must pass the gate": ("elif t.request:", "elif t.request and gate:"),
     "gate checked before the request": ("elif t.request:", "elif t.request and not (gate and t.distress > .5):"),
@@ -170,7 +197,7 @@ def mutation_tests():
 
 
 def main():
-    groups = [tests(REAL), scenario_tests(), manifest_tests(), text_tests()]
+    groups = [tests(REAL), scenario_tests(), manifest_tests(), text_tests(), picker_tests()]
     if "--mutations" in sys.argv:
         groups.append(mutation_tests())
     fails = total = 0

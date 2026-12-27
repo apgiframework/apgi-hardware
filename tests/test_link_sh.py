@@ -87,7 +87,6 @@ def holder_alive(d):
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return False
 
-
 with tempfile.TemporaryDirectory() as d:
     env = env_with_fakes(d)
     r = sh(env, "link.sh", "take")

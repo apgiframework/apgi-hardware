@@ -22,8 +22,8 @@ First tagged release.
   re-summation; it did not prove the cause of the difference in host timing.
 - An experimental NumPy reduction retains the 64-step re-summation schedule but changes the
   summation order. It passed the pinned golden vectors, a 20,000-step comparison and simulated
-  E4 on the Mac, then full CI with the mutation checks. Physical E10 timing is still required. Do not
-  describe the original board run as passing or assume the optimization meets the timing limit.
+  E4 on the Mac, then full CI with the mutation checks. The optimized
+  version has not been timed on the board, so the failed timing check stands in this release.
 - The link test checks process state with `ps`, allowing the holder check to run on macOS and Linux.
 
 ### D1 gated support agent

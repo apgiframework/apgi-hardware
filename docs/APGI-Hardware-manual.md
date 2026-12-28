@@ -28,7 +28,7 @@ Start with A1, because A3 reuses the same circuit. C3 and D1 can be done at any 
 | 1 | **A1** Sensor and model loop | Reads light, touch and a dial, runs the APGI model, logs everything | Remove the A0 resistors if fitted, wire the A1 sheet | Sketch uploaded to a board; no wired capture recorded yet |
 | 2 | **A3** Ignition display | Shows A1’s model state on the built-in LED matrix | Same wires plus a paper shield; new sketch | Tested in simulation only |
 | 3 | **A5** Precision array | Checks that dead, stuck and missing channels cannot dominate | Rewire; upload A1’s sketch again | Tested in simulation only |
-| 4 | **A0** Verification bench | Plays test signals and compares two versions of the model | Rewire; new sketch | 71 of 72 checks passed on a real board; the E10 timing retest is open |
+| 4 | **A0** Verification bench | Plays test signals and compares two versions of the model | Rewire; new sketch | 71 of 72 checks passed on a real board; E10 host timing failed, and the optimized code has not been timed there |
 | 5 | **B2** Response box | Times button presses, tested without a person | Rewire; new sketch | Tested in simulation only |
 | Any | **C3** Spectral control | Generates a known 1/f signal and analyses it | New sketch, no wires | Tested in simulation only |
 | Any | **D1** Support agent | Chooses the tone of a chat reply | No sketch, no wires | Software tests pass; no board run yet |
@@ -164,7 +164,7 @@ cd ~/apgi-hardware/A0_verification_bench
 sh ../tools/run_raw.sh python3 a0_bench.py --only E0
 ```
 
-2. If E0 passes on both channels, run the open timing test. It takes about 10 minutes and repeats E0 first:
+2. If E0 passes on both channels, run the timing test. It takes about 10 minutes and repeats E0 first:
 
 ```sh
 sh ../tools/run_raw.sh python3 a0_bench.py --only E10
@@ -179,7 +179,7 @@ sh ../tools/run_raw.sh python3 a0_bench.py
 ### Check it
 
 - E0 passes when gain is 0.9 to 1.1, offset is at most 100 codes and crosstalk is at most 1%. If it fails, look for a loose or swapped wire.
-- E10 passes when 99% of host steps finish in under 2 ms. The reference board measured 4.33 ms, then 4.18 ms, before the fix. The fixed code passes in simulation, which says nothing about real timing.
+- E10 passes when 99% of host steps finish in under 2 ms. The reference board measured 4.33 ms, then 4.18 ms, so it failed. The code was optimized afterwards. The optimized version passes in simulation, which says nothing about real timing, and has not been timed on the board.
 - The report is in `reports/<date_time>/report.md`.
 
 **Limits:** tests E11 to E18 and E20 are not built. E19 runs in software only. A pass shows that the code matches the reference model, not that APGI describes the brain.

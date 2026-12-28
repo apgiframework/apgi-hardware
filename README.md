@@ -44,7 +44,7 @@ Every run is driven by a parameter manifest. A manifest is either adopted, pendi
 
 | Folder | App | MCU sketch | Linux program | State |
 | --- | --- | --- | --- | --- |
-| `A0_verification_bench/` | Two-channel verification bench | `apgi_bench` | `a0_bench.py` | v1; passes in simulation; first board run failed the host timing check |
+| `A0_verification_bench/` | Two-channel verification bench | `apgi_bench` | `a0_bench.py` | v1; passes in simulation; on the board, 71 of 72 checks passed and host timing failed |
 | `A1_split_brain_hil/` | Sensor and model loop | `apgi_sensor_hub` 2.0 | `a1_host.py`, `a1_tests.py`, `dfa_monitor.py` | v2 |
 | `A3_ignition_viz/` | Ignition display on the LED matrix | `apgi_ignition_viz` 2.0 | A1's `a1_host.py --display`, `a3_latency.py` | v2 |
 | `A5_precision_array/` | Precision array, fault-first | A1's `apgi_sensor_hub` 2.0 | `a5_host.py` | v2 |
@@ -143,7 +143,7 @@ python3 tools/run_record.py A1 A1_split_brain_hil/logs --since <stamp>   # archi
 - **Pinned reference:** the model is apgi-lean's `apgi_ref.py`, pinned by sha256. No app re-implements the equations, except A0's independent copy, which exists to be compared with the reference.
 - **Hardware-to-software correspondence:** the microcontroller acquires and timestamps; the Linux side computes every model step. Replaying a recording must give the same state hashes as the live run.
 - **Numerical tolerance:** every comparison uses the SSOT TC-18 rule, |a − ref| ≤ 1e-12 + 1e-9·|ref|. The golden vectors cover 13 families and both 120-step trajectories.
-- **Timing verification:** not yet passed. On the first board run, host timing exceeded its limit; see [Status and scope](#status-and-scope).
+- **Timing verification:** A0 host timing failed on the board in both measured runs. The code was optimized afterwards, and the optimized version has not been timed on the board; see [Status and scope](#status-and-scope).
 - **Parameter manifests:** `CFG-CORE` and `OP-V12` are defined by the SSOT. Every other parameter preset is pending approval or refused; see [Manifests](#manifests).
 - **Hardware-specific deviations:** A0 re-sums its streaming windows every 64 steps to stay inside the tolerance. C5 still uses the stand-in model, and D1 is an engineering rule inspired by APGI. Neither C5 nor D1 output is an APGI v1.2 result.
 
@@ -161,7 +161,7 @@ State as of 2026-12-28.
 
 ## Validation and limitations
 
-- A0 now compares at the SSOT rule. Tightening it exposed a real drift in A0's streaming window sums on E4 (S exceeded the bound by up to 3.3× near zero); re-summing every 64 steps instead of 512 fixed it, at an off-board host p99 of about 130 µs per step. On the board, host p99 exceeded the 2,000 µs limit. An experimental optimization has since passed full CI; it still needs a timed board run.
+- A0 now compares at the SSOT rule. Tightening it exposed a real drift in A0's streaming window sums on E4 (S exceeded the bound by up to 3.3× near zero); re-summing every 64 steps instead of 512 fixed it, at an off-board host p99 of about 130 µs per step. On the board, host p99 exceeded the 2,000 µs limit. The code was optimized afterwards. The optimized version passes full CI but has not been timed on the board.
 - The two-channel core cannot run on one channel: when a sensor is flagged dead, stuck or missing, the model pauses within the gap limit and resumes in a new segment. A stuck channel cannot be told from a valid one until the declared run length (50 frames, 0.5 s).
 - Two input findings stay open by default. A constant DAC still produces ADC noise, so precision reaches its clamp and multiplies the drive; and a touch or a sensor unfreezing after rest gives z near 1e8, because the reference spread is zero. `constant_handling: gap` avoids both by pausing the model while a channel rests; with a two-channel core that pauses everything, so it is opt-in.
 - On 40-minute synthetic runs the C3 break search reports a break near 1.2 Hz (the ripple of one Ornstein–Uhlenbeck process per decade), while 400 s runs do not. Any break in real data should be quoted with the control rates at matching length.

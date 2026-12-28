@@ -45,9 +45,8 @@ decision as wrong, `/quit` ends.
 
 **On the board:** in App Lab, run an app that uses the LLM Brick. App Lab's llama.cpp server
 [listens on port 9999](https://raspberry.tips/en/arduino/arduino-uno-q-local-ai-chatbot), which is
-the default here. Then, in a second terminal on the board, run `agent.py`. A published test of
-Qwen 3.5 0.8B on a 4 GB UNO Q [measured about 4.4 tokens/s](https://mischianti.org/arduino-uno-q-a-local-ai-agent-that-drives-the-hardware/),
-so answers are capped at 120 tokens. **On a laptop:** start `llama-server -m MODEL.gguf --port 9999`.
+the default here. Then, in a second terminal on the board, run `agent.py`. Answers
+are capped at 120 tokens to keep them short on the board. **On a laptop:** start `llama-server -m MODEL.gguf --port 9999`.
 A server on another computer is refused unless you pass `--allow-remote`.
 
 **Log:** `data/private/logs/`, ignored by git and readable only by you. It holds signals, rule names,
@@ -141,4 +140,3 @@ committed; only comment ids and labels are stored here.
 
 First board run: memory, speed and `--replay` on its log. Then a three-button panel over Bridge.
 Check-ins wait for a better distress cue. Ratings by other people need ethics approval first.
-[Evaluation and build plan](https://claude.ai/artifact/QeoRztuDPrN3uxqo5xhgz9).

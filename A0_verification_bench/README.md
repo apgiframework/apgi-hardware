@@ -142,5 +142,6 @@ Arduino API, and CI builds it with the pinned `arduino:zephyr` core. The simulat
 are not measurements of a UNO Q.
 
 On the board, the first run passed 71 of 72 checks and failed host timing: E10 p99 was
-4,331 µs against the 2,000 µs limit (4,179 µs on a repeat). A later optimization of the
-window re-summation passes CI but has not been timed on the board.
+4,331 µs against the 2,000 µs limit (4,179 µs on a repeat). The window
+re-summation was optimized afterwards. The optimized version passes CI but has not been
+timed on the board.

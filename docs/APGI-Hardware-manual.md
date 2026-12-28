@@ -149,7 +149,7 @@ A0 plays known signals out of two pins, reads them back, and checks that two ver
 
 ### Wire it
 
-![A0 wiring sheet: parts, breadboard layout and every connection](images/a0-wiring.png)
+![A0 wiring sheet: parts, breadboard layout and every connection](a0-wiring.png)
 
 1. Power off. Remove everything from pins A0 to A3.
 2. Put the first 1 kΩ in 5c and 9c. Run A0 to 5e and A2 to 9e.
@@ -194,7 +194,7 @@ A1 reads light, touch and a dial 100 times a second, runs the APGI model on the 
 
 ### Wire it
 
-![A1 wiring sheet: parts, breadboard layout and every connection](images/a1-wiring.png)
+![A1 wiring sheet: parts, breadboard layout and every connection](a1-wiring.png)
 
 1. Power off. Remove both A0 resistors and their wires, if fitted.
 2. **Power rails:** 3.3V to the + rail, GND to the − rail.
@@ -249,7 +249,7 @@ A3 draws A1’s model state on the LED matrix built into the UNO Q and flashes t
 
 ### Wire it
 
-![A3 wiring sheet: parts, breadboard layout and every connection](images/a3-wiring.png)
+![A3 wiring sheet: parts, breadboard layout and every connection](a3-wiring.png)
 
 1. If A1 is still wired, change no wires. Otherwise follow A1’s wiring steps.
 2. Stand the folded paper across row 26, between the LED and the photoresistor.
@@ -293,7 +293,7 @@ A5 feeds the model one controlled signal and one real light signal, then breaks 
 
 ### Wire it
 
-![A5 wiring sheet: parts, breadboard layout and every connection](images/a5-wiring.png)
+![A5 wiring sheet: parts, breadboard layout and every connection](a5-wiring.png)
 
 1. Power off. Remove the dial, the touch module and the old A2 and A3 wires.
 2. **Power rails:** 3.3V to the + rail, GND to the − rail.
@@ -337,7 +337,7 @@ B2 lights an LED and times the button press that follows. Build the loopback set
 
 ### Wire set-up 1: loopback
 
-![B2 loopback wiring sheet: parts, breadboard layout and every connection](images/b2-loopback-wiring.png)
+![B2 loopback wiring sheet: parts, breadboard layout and every connection](b2-loopback-wiring.png)
 
 1. Power off. Disconnect all four buttons.
 2. 1 kΩ from 5c to 9c. D5 to 5e.
@@ -377,7 +377,7 @@ sh ../tools/run_raw.sh python3 b2_host.py simul --keys 0,1
 
 ### Wire set-up 2: four buttons
 
-![B2 four-button wiring sheet: parts, breadboard layout and every connection](images/b2-buttons-wiring.png)
+![B2 four-button wiring sheet: parts, breadboard layout and every connection](b2-buttons-wiring.png)
 
 1. Power off. **Remove the D5 wire and both 1 kΩ resistors.** D5 sits at 3.3 V, so a button must never join it to GND.
 2. Use both halves of the breadboard, with row 1 on the left and column j at the top. GND goes to the − rail beside column a.
@@ -474,7 +474,7 @@ C5 also runs a stand-in model, not APGI v1.2, so its numbers are excluded from A
 
 Parts: L293D, DC motor and fan, thermistor, 10 kΩ, 2 × 330 Ω, 19 jumper wires and tape. The sheet’s 5V wire stays unplugged until every box above is ticked. Pin 1 of the L293D goes in 10e, with the notch at row 10.
 
-![C5 wiring sheet for later, marked do not power](images/c5-wiring.png)
+![C5 wiring sheet for later, marked do not power](c5-wiring.png)
 
 ## D1: Gated support agent
 

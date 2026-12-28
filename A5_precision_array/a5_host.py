@@ -269,7 +269,7 @@ def main():
     ap.add_argument("--manifest", default="CFG-CORE")
     ap.add_argument("--allow-pending", action="store_true")
     ap.add_argument("--seed", type=int, default=12345)
-    ap.add_argument("--quick", action="store_true", help="phases one sixth as long (simulator only)")
+    ap.add_argument("--quick", action="store_true", help="phases half as long, about 5 minutes (simulator only)")
     ap.add_argument("--port", default=L.DEFAULT_PORT)
     ap.add_argument("--baud", type=int, default=L.DEFAULT_BAUD)
     ap.add_argument("--out", default=None)

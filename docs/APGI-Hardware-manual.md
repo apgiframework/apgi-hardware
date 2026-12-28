@@ -5,7 +5,6 @@ Build instructions, wiring diagrams and checks for every APGI (Allostatic Precis
 **Contents**
 
 - [Build order](#build-order)
-- [Available parts](#available-parts)
 - [Before wiring anything](#before-wiring-anything)
 - [Set-up and the shared routine](#set-up-and-the-shared-routine)
 - [A0: Verification bench](#a0-verification-bench)
@@ -17,8 +16,6 @@ Build instructions, wiring diagrams and checks for every APGI (Allostatic Precis
 - [C5: Thermal homeostat](#c5-thermal-homeostat)
 - [D1: Gated support agent](#d1-gated-support-agent)
 - [Troubleshooting](#troubleshooting)
-- [Corrections to earlier documents](#corrections-to-earlier-documents)
-- [Sources](#sources)
 
 One UNO Q and the starter kit listed below cover the wiring of every APGI app. Five apps can be wired and run today (A0, A1, A3, A5, B2), two need no wiring (C3, D1), and C5 must stay in the simulator because its heater safeguards are unfinished.
 
@@ -93,6 +90,8 @@ No 1 kΩ resistors? Three 330 Ω in a chain (990 Ω) replace each one.
 A hole such as **10e** means row 10, column e. Holes a to e in one numbered row are joined, and so are f to j. The centre gap separates the two halves. On many MB-102 boards the long + and − rails are split halfway, so bridge the halves with a jumper if one end looks dead.
 
 The sheets group the board’s pins for clarity, not in their physical order. Follow the printed pin names.
+
+Ignore the “PDF page” notes on the sheets: they point to a private parts inventory that is not in this repository. Use the parts tables above instead.
 
 ## Set-up and the shared routine
 

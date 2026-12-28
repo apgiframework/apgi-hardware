@@ -151,7 +151,7 @@ def md_escape(s):
 
 
 def write_report(folder, results, meta):
-    lines = [f"# APGI A0 verification report", "",
+    lines = ["# APGI A0 verification report", "",
              f"{meta['created']} · {meta['mode']} · {VERSION}", ""]
     n_fail = sum(1 for r in results for c in r["checks"] if c.ok is False)
     n_pass = sum(1 for r in results for c in r["checks"] if c.ok is True)

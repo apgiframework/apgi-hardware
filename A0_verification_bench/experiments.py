@@ -253,7 +253,7 @@ def ev_e4(run):
     m = mask_from(run, k0, k1)
     ign_c = int(B[m].sum())
     # ignition-free stretches >= 2 s inside the constant phase: fit log(θ - θ0) against time
-    taus, k = [], k0
+    taus = []
     idx = np.flatnonzero(m)
     run_start = idx[0]
     for a, b in zip(idx, np.r_[idx[1:], -1]):
@@ -544,7 +544,7 @@ def ev_e9(run):
         k0, k1 = seg_range(run, i + 1)
         on = onsets(run.expected.pulse0[k0:k1]) + k0
         on = on[on >= k0 + int(5e6 / per)]
-        haz, emp, sd = [], [], []
+        haz, emp = [], []
         for a, b in zip(on[:-1], on[1:]):
             if not run.got[a:b].all():
                 continue

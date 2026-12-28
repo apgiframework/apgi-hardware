@@ -9,7 +9,7 @@ Firmware: A1's apgi_sensor_hub 2.x (PROFILE:HY1, GEN, DIAG, INJ commands).
 Model: common/apgi_adapter.py (pinned apgi_ref.core_step), via A1's Pipeline, so the
 acquisition layer, the sensor-state classifier and the fixed grid are the same code as A1.
 
-    python3 a5_host.py run                 the full protocol (about 16 minutes)
+    python3 a5_host.py run                 the full protocol (about 9 minutes)
     python3 a5_host.py run --quick         short phases (for the simulator)
     python3 a5_host.py report logs/a5_X_rows.csv   re-analyse a finished run
 
@@ -31,7 +31,6 @@ a five-way precision-normalised sum is a separate fusion extension that needs it
 from __future__ import annotations
 
 import argparse
-import csv
 import math
 import os
 import sys
@@ -255,7 +254,6 @@ def recovery(rs, key, target):
     if not rs:
         return "no model rows after repair"
     t0 = int(rs[0]["tick"])
-    seg0 = rs[0]["seg"]
     for r in rs:
         v = _f(r, key)
         if not math.isnan(v) and abs(v / target - 1) <= 0.10:

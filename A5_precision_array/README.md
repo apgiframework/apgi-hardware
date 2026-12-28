@@ -17,7 +17,7 @@ Nothing on A1 (DAC1) and nothing else on A0–A5. Firmware: A1's `apgi_sensor_hu
 ## Run
 
 ```sh
-python3 a5_host.py run            # about 16 minutes; follow the prompts (wave a hand over the LDR once)
+python3 a5_host.py run            # about 9 minutes; follow the prompts (wave a hand over the LDR once)
 python3 a5_host.py report logs/a5_X_rows.csv
 ```
 

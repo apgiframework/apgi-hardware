@@ -55,8 +55,8 @@ session; the default `logged_only` keeps the dial out of the model until you pic
    measured null rate with Gaussian input, reported separately.
 3. Retention and reset (S = 0.290165; θ difference = δ_reset·e^(−dt/τθ)).
 4. Sign symmetry, same-step propensity independence, NaN/Inf rejection.
-5. Full suite: golden vectors with `--golden PATH` (the 57-vector file is not in the package, so
-   this part reports NOT RUN without it), a 30 s run with prediction learning, allostatic
+5. Full suite: golden vectors (run `make fetch-golden` once, or pass `--golden PATH`; without the file
+   this part reports NOT RUN), a 30 s run with prediction learning, allostatic
    feedback and OP-V12 against the independent evaluator `A0_verification_bench/apgi_impl.py`
    (exact event bits, SSOT tolerance), and the ENG-1-UNIT threshold table.
 Mutation suite: eight SSOT-prohibited changes to a copy of the reference plus a corrupted
@@ -68,4 +68,5 @@ manifest; each must be caught.
   quiet spell gives z ≈ 1/ε_stab ≈ 10⁸ (the A0 E8 finding). That is the canonical model's
   behaviour, not a bug to patch here; choose an analogue x_i (thermistor) if you want graded input.
 * Raw-UART transport only; the Bridge transport of the master plan is not implemented.
-* Tested on the simulator; not yet compiled with the real `arduino:zephyr` core.
+* Tested on the simulator, and CI builds the sketch with the pinned `arduino:zephyr` core. The
+  2.0 sketch has not yet run on the board.

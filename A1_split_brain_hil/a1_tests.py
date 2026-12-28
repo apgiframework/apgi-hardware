@@ -12,12 +12,10 @@ match exactly with supplied draws.
 """
 from __future__ import annotations
 
-import json
 import math
 import os
 import platform
 import sys
-import types
 
 import numpy as np
 
@@ -136,8 +134,8 @@ def test_grid():
     print("   Fixed grid: duplicates, backwards frames, gaps")
     g = AD.ModelGrid(0.01, 0.25)
     mk = lambda seq, t, boot="b": dict(boot=boot, seq=seq, t_us=t, x_e=0.1, x_i=0.2, ok_e=True, ok_i=True)
-    e0 = g.feed(mk(0, 1000))
-    e1 = g.feed(mk(1, 11000))
+    g.feed(mk(0, 1000))
+    g.feed(mk(1, 11000))
     e_dup = g.feed(mk(1, 11000))
     e_back = g.feed(mk(2, 5000))
     e_gap = g.feed(mk(3, 61000))                 # 4 missing ticks: held forward
@@ -168,10 +166,11 @@ def test_draws():
     one, two = AD.Adapter(p), AD.Adapter(p)
     rng = np.random.default_rng(3)
     xs = rng.standard_normal((400, 2))
-    r1 = [one.step(x[0], x[1], d(k)) for k, x in enumerate(xs)]
-    r2 = []
+    for k, x in enumerate(xs):
+        one.step(x[0], x[1], d(k))
     for chunk in np.array_split(np.arange(400), 37):
-        r2 += [two.step(xs[k][0], xs[k][1], d(int(k))) for k in chunk]
+        for k in chunk:
+            two.step(xs[k][0], xs[k][1], d(int(k)))
     check("one call per tick vs uneven batches: identical final state", one.state_hash() == two.state_hash())
 
 

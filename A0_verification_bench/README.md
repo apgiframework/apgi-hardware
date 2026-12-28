@@ -132,11 +132,15 @@ windows are now re-summed every 64 steps; E4 passes with S at 0.25% of the bound
 the cost of host p99 rising from about 11 µs to 130 µs per step (budget 2 ms).
 
 
-Tested in simulation only: all 72 checks pass under the SSOT TC-18 rule with the default
+In simulation, all 72 checks pass under the SSOT TC-18 rule with the default
 analogue model and with three other noise seeds (11, 23, 42; 19 Dec 2026) and with a three-times noisier, less linear model; the serial
 path was tested through a pseudo-terminal; three deliberately wrong implementations
 (uncentred drive, double retention, ε_t inside its own window) are each caught by
 TC-04 and by a behaviour check; the generator in `bench_gen.h` is compiled
 and compared bit for bit with its Python twin; the sketch compiles against a stub
-Arduino API. Not yet compiled with the real `arduino:zephyr` core or run on the board.
-The simulated numbers are not measurements of a UNO Q.
+Arduino API, and CI builds it with the pinned `arduino:zephyr` core. The simulated numbers
+are not measurements of a UNO Q.
+
+On the board, the first run passed 71 of 72 checks and failed host timing: E10 p99 was
+4,331 µs against the 2,000 µs limit (4,179 µs on a repeat). A later optimization of the
+window re-summation passes CI but has not been timed on the board.

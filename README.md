@@ -118,11 +118,11 @@ python3 tools/run_record.py A1 A1_split_brain_hil/logs --since <stamp>   # archi
 
 | Path | Contents |
 | --- | --- |
-| `common/` | Pinned reference, adapter, frame parser, sensor-state table, manifests, DFA, log helpers, the labeled stand-in. |
+| `common/` | Pinned reference, adapter, frame parser, sensor-state table, manifests, DFA, the labeled stand-in. |
 | `common/manifests/` | Parameter manifests and input maps, each with its parameter hash. |
 | `A0_` … `D1_` | One folder per app: sketch, host program, tests and a README with its wiring card. |
 | `tests/` | Board-free checks: package consistency, tolerance rule, sensor states, `link.sh`, B2 analyzer comparison. |
-| `docs/` | `board-checklists.md` (board runs and repeat tests still to do), the hardware build manual (PDF) and the wiring diagrams |
+| `docs/` | `board-checklists.md` (board runs and repeat tests still to do), `APGI-Hardware-manual.md` (build instructions and checks for every app) and the wiring diagrams. |
 | `runs/` | Archived board runs (`tools/run_record.py`). |
 | `reports/` | Archived simulator reports, for comparison with board runs. |
 | `RUNNABILITY.md` | Generated table of what runs now and what is blocked. |
@@ -161,7 +161,7 @@ State as of 2026-12-28.
 
 ## Validation and limitations
 
-- A0 now compares at the SSOT rule. Tightening it exposed a real drift in A0's streaming window sums on E4 (S exceeded the bound by up to 3.3× near zero); re-summing every 64 steps instead of 512 fixed it, at an off-board host p99 of about 130 µs per step. On the board, host p99 exceeded the 2,000 µs limit. An experimental optimization still needs full CI and a timed board run.
+- A0 now compares at the SSOT rule. Tightening it exposed a real drift in A0's streaming window sums on E4 (S exceeded the bound by up to 3.3× near zero); re-summing every 64 steps instead of 512 fixed it, at an off-board host p99 of about 130 µs per step. On the board, host p99 exceeded the 2,000 µs limit. An experimental optimization has since passed full CI; it still needs a timed board run.
 - The two-channel core cannot run on one channel: when a sensor is flagged dead, stuck or missing, the model pauses within the gap limit and resumes in a new segment. A stuck channel cannot be told from a valid one until the declared run length (50 frames, 0.5 s).
 - Two input findings stay open by default. A constant DAC still produces ADC noise, so precision reaches its clamp and multiplies the drive; and a touch or a sensor unfreezing after rest gives z near 1e8, because the reference spread is zero. `constant_handling: gap` avoids both by pausing the model while a channel rests; with a two-channel core that pauses everything, so it is opt-in.
 - On 40-minute synthetic runs the C3 break search reports a break near 1.2 Hz (the ripple of one Ornstein–Uhlenbeck process per decade), while 400 s runs do not. Any break in real data should be quoted with the control rates at matching length.
@@ -170,18 +170,18 @@ State as of 2026-12-28.
 
 ## Citation
 
-Cite the APGI release that this repository runs: corpus v1.2, DOI [10.5281/zenodo.25024109](https://doi.org/10.5281/zenodo.25024109).
+Cite this software by version and URL. It has no DOI of its own yet: the DOI below belongs to the APGI v1.2 corpus, the specification that this repository runs ([10.5281/zenodo.25024109](https://doi.org/10.5281/zenodo.25024109)).
 
 ```bibtex
 @misc{apgi_hardware,
   author = {Pesochin, Dimitry},
   title  = {{APGI} on the {Arduino} {UNO} {Q}: hardware-in-the-loop apps and verification bench},
   year   = {2026},
-  doi    = {10.5281/zenodo.25024109},
-  url    = {https://github.com/apgiframework/apgi-hardware}
+  url    = {https://github.com/apgiframework/apgi-hardware},
+  note   = {Version 1.2.0. Runs the APGI v1.2 specification, doi:10.5281/zenodo.25024109}
 }
 ```
 
 ## License
 
-Code and firmware: MIT (`LICENSE`). Documentation text and wiring cards: CC BY 4.0.
+Code and firmware: MIT ([LICENSE](LICENSE)). Documentation text and wiring cards: CC BY 4.0 ([LICENSE-docs.md](LICENSE-docs.md)).

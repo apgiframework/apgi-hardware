@@ -1,9 +1,19 @@
 # Changelog
 
-Versions follow the package, not APGI. No release has been tagged yet; the next tag waits
-for the maintainer's approval.
+Versions follow the package, not APGI.
 
-## Unreleased
+## v1.2.0 (2026-12-28)
+
+First tagged release.
+
+### Documentation and cleanup
+- Hardware manual (`docs/APGI-Hardware-manual.md`), wiring diagrams for A0, A1, A3, A5, B2 and
+  C5, and an architecture diagram.
+- Corrected the A5 run time (about 9 minutes), the A0 and A1 status notes and the citation,
+  which had presented the APGI corpus DOI as this software's own.
+- `LICENSE` now holds only the MIT text; the CC BY 4.0 notice moved to `LICENSE-docs.md`.
+- Removed the unused `common/log_lines.py`, unused imports and unused variables.
+- CI actions updated to versions that run on Node.js 24.
 
 ### A0 board timing and experimental optimization
 - The first physical A0 run passed 71 checks and failed the host timing check: E10 p99 was
@@ -12,7 +22,7 @@ for the maintainer's approval.
   re-summation; it did not prove the cause of the difference in host timing.
 - An experimental NumPy reduction retains the 64-step re-summation schedule but changes the
   summation order. It passed the pinned golden vectors, a 20,000-step comparison and simulated
-  E4 on the Mac. Full CI, mutation checks and physical E10 timing are still required. Do not
+  E4 on the Mac, then full CI with the mutation checks. Physical E10 timing is still required. Do not
   describe the original board run as passing or assume the optimization meets the timing limit.
 - The link test checks process state with `ps`, allowing the holder check to run on macOS and Linux.
 

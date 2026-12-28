@@ -29,8 +29,8 @@ jobs:
       matrix:
         python: ["3.11", "3.12", "3.13"]   # SSOT environments are 3.11 and 3.12; the board runs Debian 13's 3.13
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - name: Install packages
@@ -45,7 +45,7 @@ jobs:
         run: make bench-sim ARGS="--long-minutes 2 --out reports/ci"
       - name: Runnability table is current
         run: python tools/runnability.py --check
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: a0-sim-report-py${{ matrix.python }}
@@ -56,7 +56,7 @@ jobs:
     name: firmware (arduino-cli, pinned core)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: arduino/setup-arduino-cli@v2
       - name: Install the pinned core
         run: |
